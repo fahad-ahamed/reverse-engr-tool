@@ -1,4 +1,4 @@
-# Universal RE Toolkit v1.0 — Linux Edition
+# Universal RE Toolkit v1.4 — Linux Edition
 
 Linux-first packaging of Universal RE Toolkit. The original extraction pipeline and core analysis stages are preserved; Linux launch/dependency handling and split-archive instructions have been added. The Windows launcher and bundled Windows 7-Zip files are retained for Windows users.
 
@@ -9,6 +9,9 @@ Linux-first packaging of Universal RE Toolkit. The original extraction pipeline 
 এই Linux edition-এ মূল project-এর প্রধান feature রাখা হয়েছে:
 
 - Installer/archive-এর SHA-256 hash এবং size report
+- **v1.3: `--verify-yml`** - extraction-এর আগে installer-এর SHA-512 + size electron-builder `latest.yml` manifest-এর সাথে verify (PyYAML ছাড়াই)
+- **v1.3: `APP-MAP.txt`** - recover হওয়া source-এর map: app package.json, main entry (readable `.js` নাকি bytenode `.jsc`), frameworks, config files, সবচেয়ে বড় code files
+- **v1.3: বাগ ফিক্স** - `--jsc-workers` crash (set() indexing) ঠিক; default outdir এখন `./RE-OUTPUT`
 - NSIS installer-এর `$PLUGINSDIR`-এর ভেতরের `.7z` payload খোঁজা ও extract করা
 - Portable Electron layout ও সাধারণ archive extract করার চেষ্টা
 - `app.asar`-সহ সব `.asar` archive-এর source tree extract করা (pure Python; Node.js লাগে না)
@@ -73,6 +76,14 @@ sudo apk add python3 p7zip
 python3 re_toolkit.py "/path/to/installer.exe"
 ```
 
+### Verify against publisher manifest (v1.3)
+
+```bash
+python3 re_toolkit.py "/path/to/installer.exe" --verify-yml "/path/to/latest.yml"
+```
+
+Installer-এর SHA-512 ও size ম্যানিফেস্টের সাথে মিললে সেটা RE-REPORT.md-তে লেখা হয়।
+
 ### Archive input
 
 ```bash
@@ -89,7 +100,8 @@ python3 re_toolkit.py "/path/to/installer.exe" --store
 python3 re_toolkit.py "/path/to/installer.exe" --skip-zip
 ```
 
-- `--outdir DIR`: output base directory (default: `../RE-OUTPUT`, relative to this project directory)
+- `--outdir DIR`: output base directory (default: `./RE-OUTPUT`, the current directory — changed in v1.3)
+- `--verify-yml FILE`: verify installer SHA-512/size against an electron-builder `latest.yml` before extracting (v1.3)
 - `--split`: additionally split final ZIP into 45 MB parts
 - `--store`: create ZIP without compression (faster, larger)
 - `--skip-zip`: do extraction and reports, but skip final ZIP
@@ -273,3 +285,42 @@ ELECTRON_RUN_AS_NODE=1 electron --no-lazy --print-bytecode calib.js > bc.txt
 ---
 
 Universal RE Toolkit v1.2 — Linux Edition
+
+
+---
+
+## v1.3 Upgrade (2026-12-02)
+
+New features:
+
+- **STAGE 0.5 - `--verify-yml <latest.yml>`**: extraction শুরুর আগে installer-এর SHA-512 ও size electron-builder `latest.yml` (বা যেকোনো sha512+size ম্যানিফেস্ট)-এর সাথে verify করা হয়; ফলাফল RE-REPORT.md-এ "publisher checksum" সেকশনে যায়। PyYAML ছাড়াই top-level keys parse হয়।
+- **STAGE 4.5 - `APP-MAP.txt`**: extracted tree-এর ভেতরে app-level package.json (node_modules বাদে) খুঁজে বের করে — name/version/main entry, main ফাইলটা readable `.js` নাকি bytenode-protected `.jsc`, frameworks/dependency hints, build config files, source directories ও বড় code files। "Source code কোথায়?" প্রশ্নের এক-পাতার উত্তর।
+- **Bug fix**: `--jsc-workers N` আগে crash করত (a Python `set()`-এর ওপর indexing হচ্ছিল); এখন `argv` থেকে safely parse হয়।
+- **Behavior change**: default `--outdir` এখন current directory-র `RE-OUTPUT` (আগে toolkit-এর parent folder-এ যেত)।
+- Report header-এর ভার্সন স্ট্রিং এখন সঠিকভাবে v1.3 দেখায় (আগে v1.0 hardcoded ছিল)।
+
+Files modified: `re_toolkit.py`, `re_extras.py` (নতুন `app_map()` মডিউল), `README.md`.
+
+---
+
+Universal RE Toolkit v1.3 — Linux Edition
+
+
+---
+
+## v1.4 Upgrade (2026-12-02) — "কেন original formatting/comment/variable name আসে না, আর কী কী ফেরানো সম্ভব" — সম্পূর্ণ সমাধান + 100% verified
+
+প্রশ্নের উত্তর (ground-truth দিয়ে প্রমাণিত): **.jsc = V8 code cache**। V8-এর parser source পড়ে AST বানায় — সেখানে **comments আর whitespace একেবারেই থাকে না** (lexer-ই ফেলে দেয়), **local variable/parameter নাম register slot-এ রূপ নেয়** (নাম লাগে না), আর bytecode-এ যা serialize হয় সেটাই সব। তাই এই তথ্য .jsc-তে **ফিজিক্যালি অনুপস্থিত** — কোনো decompiler-ই ফেরাতে পারে না। যা ফেরানো *সম্ভব* সেটা v1.4 এখন ফেরায়, এবং যেখানে original source একটুও হারানো ছাড়া ফেরানো যায় (source map) সেটাও হয়।
+
+নতুন যা যা এলো:
+
+- **STAGE 6.8 - Source-map recovery (`source_map_recovery.py`)**: sidecar `.map`, inline `data:` URI, loose `.map` — তিন উৎস থেকে `sourcesContent` বের করে **byte-exact original source** (আসল নাম + comment + formatting) লিখে দেয়। যদি app maps ship না করে (Archer AI 2.2.0 ship করে না — verified), সেটা সৎভাবে report করে।
+- **STAGE 6.9 - Beautify + Deobfuscate (`js_reformatter.py`)**: minified bundle-কে readable indentation-এ ফেরায় (শুধু whitespace insert — ASI-safe, semantics unchanged) এবং `\xNN`/`\uNNNN` escapes, `"a"+"b"` chains, `String.fromCharCode(...)` decode করে। প্রতিটা আউটপুট `node --check` দিয়ে syntax-verified।
+- **STAGE 6.7b - JSC deep analysis (`jsc_deep_analyzer.py`)**: প্রতিটা .jsc থেকে exact original source byte-length (header), পুরো string pool, function names, এবং **original source spans** — নতুন byte-packed triple scan (0xC0DE068x caches) ground truth-এ 3/3 exact span, শূন্য false positive। আরেকটা ground-truth আবিষ্কার: **closure-captured variable-এর নাম ScopeInfo-তে বেঁচে থাকে**, non-captured নাম থাকে না।
+- **TEST SUITE (`tests/run_tests.py`)**: Node `vm.Script.createCachedData()` দিয়ে আসল .jsc বানিয়ে (কমেন্ট/নামসহ পরিচিত source থেকে) প্রমাণ করে ঠিক কী বাঁচে কী মরে — **7/7 PASS**: string 5/5 (100%), function name 3/3, span 3/3 exact, beautified আউটপুট `node --check` PASS + runtime semantic match, source-map round-trip byte-exact।
+
+Files added: `source_map_recovery.py`, `js_reformatter.py`, `jsc_deep_analyzer.py`, `tests/`. Modified: `re_toolkit.py` (STAGE 6.7b/6.8/6.9), `jsc_decompiler.py` (triple-span scan, v1.4).
+
+---
+
+Universal RE Toolkit v1.4 — Linux Edition

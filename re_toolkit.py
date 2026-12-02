@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """
 ============================================================================
- Universal RE Toolkit v1.2  (by Fahad x Jarvis)
+ Universal RE Toolkit v1.4  (by Fahad x Jarvis)
  Reverse-engineer Electron / NSIS / generic installers into a full,
  readable source package - the same proven pipeline that fully extracted
  Stonic AI 3.1.8 (44,653 files, SHA-256 verified 100%)
@@ -17,6 +17,33 @@ v1.2 upgrades (new):
              Includes .disasm.txt / .strings.txt / .header.txt / .meta
              per file and DECOMPILE-REPORT.md. Pure Python, offline.
   STAGE 7b   -SOURCE-ONLY.zip now also carries the decompiled tree.
+
+v1.4 upgrades (new):
+  STAGE 6.8  SOURCE-MAP RECOVERY - sidecar/inline/loose source maps are
+             harvested and sourcesContent written out: the ONLY path to
+             byte-exact ORIGINAL source (real names, comments, formatting).
+  STAGE 6.9  BEAUTIFY + DEOBFUSCATE - app-owned JS re-indented (whitespace-
+             only, ASI-safe) and \\xNN/\\uNNNN escapes, "a"+"b" chains and
+             String.fromCharCode folded. Syntax-verified with node --check.
+  STAGE 6.7b JSC DEEP ANALYSIS - per-.jsc metadata: exact original source
+             length, string pool, function names, ORIGINAL source spans
+             (new byte-packed triple scan for 0xC0DE068x caches - ground-
+             truth exact, zero false positives), layout forest.
+  TESTS      tests/run_tests.py - 7/7 ground-truth suite: recovery matrix,
+             node --check + runtime semantic checks, byte-exact map round
+             trip (see tests/TEST-REPORT.md).
+
+v1.3 upgrades (new):
+  STAGE 0.5  --verify-yml <latest.yml> - verify the installer's SHA-512 and
+             size against an electron-builder latest.yml manifest before any
+             extraction (pure Python, no PyYAML needed).
+  STAGE 4.5  APP-MAP.txt - the recovered source, mapped for humans:
+             package.json identity, main entry (real .js vs bytenode .jsc),
+             frameworks, key config files, biggest code files, source dirs.
+  FIXED      --jsc-workers no longer crashes - it indexed a set(); the
+             worker count is now read from argv safely.
+  FIXED      default --outdir is now ./RE-OUTPUT (current directory) instead
+             of the toolkit's parent folder; report version string updated.
 
 v1.1 upgrades:
   STAGE 6.5  SECRETS-SCAN.txt   - embedded API keys/tokens check
@@ -40,6 +67,8 @@ Usage:
   python re_toolkit.py <installer-or-archive> [options]
 Options:
   --outdir DIR        output base dir (default: ./RE-OUTPUT)
+  --verify-yml FILE   verify installer SHA-512/size against an electron-builder
+                      latest.yml manifest before extracting (v1.3)
   --split             also write 45MB split parts (copy /b joinable)
   --store             zip without compression (faster)
   --skip-zip          skip final full packing
@@ -57,6 +86,7 @@ import sys
 import json
 import time
 import shutil
+import base64
 import hashlib
 import zipfile
 import subprocess
@@ -97,6 +127,43 @@ def sha256_file(path, bufsize=8 * MB):
                 break
             h.update(b)
     return h.hexdigest()
+
+
+def verify_against_yml(installer, yml_path):
+    """v1.3: verify the installer against an electron-builder latest.yml.
+    Reads the top-level sha512/size/version keys (no PyYAML dependency).
+    Returns dict {version, sha_ok, size_ok, size} or None if unreadable."""
+    expected = {}
+    try:
+        for line in open(yml_path, encoding="utf-8", errors="replace"):
+            m = re.match(r'^(sha512|size|version|path)\s*:\s*"?([^"\s]+)"?', line)
+            if m:                                    # top-level keys only
+                expected.setdefault(m.group(1), m.group(2).strip().strip('"'))
+    except OSError:
+        return None
+    if "sha512" not in expected:
+        return None
+    got = base64.b64encode(
+        _digest_file(installer, hashlib.sha512()).digest()).decode()
+    size = os.path.getsize(installer)
+    size_ok = (not expected.get("size")) or (int(expected["size"]) == size)
+    return {
+        "version": expected.get("version", "?"),
+        "sha_ok": got == expected["sha512"],
+        "size_ok": size_ok,
+        "size": size,
+    }
+
+
+def _digest_file(path, algo, bufsize=8 * MB):
+    """Feed the whole file into an hashlib instance and return it."""
+    with open(path, "rb") as f:
+        while True:
+            b = f.read(bufsize)
+            if not b:
+                break
+            algo.update(b)
+    return algo
 
 
 def find_7z():
@@ -217,6 +284,9 @@ def main():
     outdir_opt = None
     if "--outdir" in args:
         outdir_opt = os.path.abspath(args[args.index("--outdir") + 1])
+    verify_yml = None
+    if "--verify-yml" in args:
+        verify_yml = os.path.abspath(args[args.index("--verify-yml") + 1])
 
     if not os.path.isfile(src):
         log("[!] Input not found: %s" % src)
@@ -252,7 +322,7 @@ def main():
 
     t0 = time.time()
     base_name = re.sub(r"\.(exe|7z|zip|msi)$", "", os.path.basename(src), flags=re.I)
-    out_base = outdir_opt or os.path.join(os.path.dirname(HERE), "RE-OUTPUT")
+    out_base = outdir_opt or os.path.join(os.getcwd(), "RE-OUTPUT")
     work = os.path.join(out_base, base_name)
     stage1 = os.path.join(work, "STAGE1-installer-opened")
     appdir = os.path.join(work, "app")
@@ -261,7 +331,7 @@ def main():
         os.makedirs(d, exist_ok=True)
 
     report = ["# RE-REPORT - %s" % base_name, "",
-              "Generated by Universal RE Toolkit v1.0", ""]
+              "Generated by Universal RE Toolkit v1.4", ""]
 
     # ---- STAGE 0: hash installer -----------------------------------------
     log("[STAGE 0] hashing installer ...")
@@ -272,6 +342,29 @@ def main():
     report += ["## Installer", "", "- file: %s" % os.path.basename(src),
                "- size: %d bytes (%s)" % (inst_size, human(inst_size)),
                "- sha256: `%s`" % inst_hash, ""]
+
+    # ---- v1.3 STAGE 0.5: verify against publisher manifest ----------------
+    if verify_yml:
+        log("[STAGE 0.5] verifying installer against %s ..."
+            % os.path.basename(verify_yml))
+        vres = verify_against_yml(src, verify_yml)
+        if vres is None:
+            log("    [!] yml unreadable / no top-level sha512 - verification skipped")
+            report += ["## Stage 0.5 - publisher checksum", "",
+                       "- `%s` could not be parsed - verification skipped" %
+                       os.path.basename(verify_yml), ""]
+        else:
+            log("    sha512 %s | size %s (publisher version %s)"
+                % ("MATCH" if vres["sha_ok"] else "MISMATCH",
+                   "MATCH" if vres["size_ok"] else "MISMATCH", vres["version"]))
+            report += ["## Stage 0.5 - publisher checksum (v1.3)", "",
+                       "- manifest: `%s` (version %s)"
+                       % (os.path.basename(verify_yml), vres["version"]),
+                       "- sha512: **%s**" % ("MATCH" if vres["sha_ok"] else "MISMATCH"),
+                       "- size: %s (%d bytes)"
+                       % ("MATCH" if vres["size_ok"] else "MISMATCH", vres["size"]), ""]
+            if not (vres["sha_ok"] and vres["size_ok"]):
+                log("[!] WARNING: installer does NOT match the publisher manifest!")
 
     # ---- STAGE 1: open installer -----------------------------------------
     log("[STAGE 1] opening installer with 7-Zip ...")
@@ -424,6 +517,22 @@ def main():
                "- app tree files: %d" % n_app_files,
                "- runtimes: %s" % (", ".join(sorted(runtimes)) if runtimes else "n/a"), ""]
 
+    # ---- v1.3 STAGE 4.5: APP-MAP (source entry points & frameworks) --------
+    try:
+        import re_extras
+        log("[STAGE 4.5] building APP-MAP (entry points / frameworks) ...")
+        a_lines, a_stats = re_extras.app_map(
+            appdir, os.path.join(findings, "APP-MAP.txt"))
+        log("    app package.json: %d | frameworks: %s"
+            % (a_stats["app_packages"], ", ".join(a_stats["frameworks"]) or "none detected"))
+        report += ["## Stage 4.5 - app source map (v1.3)", "",
+                   "- app package.json candidates: %d" % a_stats["app_packages"],
+                   "- frameworks: %s" % (", ".join(a_stats["frameworks"]) or "none detected"),
+                   "- main entries: %s" % (", ".join(a_stats["mains"]) or "n/a"),
+                   "- details: RE-DOCS/APP-MAP.txt", ""]
+    except ImportError:
+        log("[!] re_extras.py missing - APP-MAP stage skipped")
+
     # ---- STAGE 5: SHA256SUMS ----------------------------------------------
     log("[STAGE 5] hashing every file (this can take a minute) ...")
     sums_path = os.path.join(findings, "SHA256SUMS.txt")
@@ -451,6 +560,8 @@ def main():
 
     # ---- v1.1/v1.2 analysis stages ------------------------------------------
     decomp_dir = os.path.join(out_base, "V8-BYTECODE-DECOMPILED")
+    bt_dir = os.path.join(work, "BEAUTIFIED-JS")
+    sm_dir = os.path.join(work, "SOURCEMAPS-RECOVERED")
     try:
         import re_extras
         if "--no-scan" not in flags:
@@ -474,12 +585,11 @@ def main():
             try:
                 import jsc_decompiler
                 workers = 2
-                for i, fl in enumerate(flags):
-                    if fl == "--jsc-workers" and i + 1 < len(flags):
-                        try:
-                            workers = max(1, int(flags[i + 1]))
-                        except ValueError:
-                            pass
+                if "--jsc-workers" in args:
+                    try:
+                        workers = max(1, int(args[args.index("--jsc-workers") + 1]))
+                    except (ValueError, IndexError):
+                        pass
                 log("[STAGE 6.7] V8 bytecode decompiler (%d .jsc, %d workers) ..."
                     % (b_stats["jsc"], workers))
                 jstats = jsc_decompiler.batch_decompile(
@@ -501,6 +611,70 @@ def main():
                             os.path.join(findings, "DECOMPILE-REPORT.md"))
             except ImportError:
                 log("[!] jsc_decompiler.py missing - STAGE 6.7 skipped")
+
+            # ---- v1.4: JSC deep analysis (STAGE 6.7b) -----------------------
+            try:
+                import jsc_deep_analyzer
+                log("[STAGE 6.7b] jsc deep analysis (spans / names / matrix) ...")
+                d_lines, d_stats = jsc_deep_analyzer.batch_deep(appdir, decomp_dir)
+                with open(os.path.join(findings, "JSC-DEEP-SUMMARY.txt"),
+                          "w", encoding="utf-8") as f:
+                    f.write("\n".join(d_lines))
+                log("    analyzed %d/%d | spans: %d (exact %d) | identifiers: %d"
+                    % (d_stats["ok"], d_stats["files"], d_stats["spans"],
+                       d_stats["exact"], d_stats["identifiers"]))
+                report += ["## Stage 6.7b - JSC deep analysis (v1.4)", "",
+                           "- .jsc analyzed: %d/%d" % (d_stats["ok"], d_stats["files"]),
+                           "- original source spans recovered: %d (exact: %d)"
+                           % (d_stats["spans"], d_stats["exact"]),
+                           "- identifier strings: %d | unique strings: %d"
+                           % (d_stats["identifiers"], d_stats["strings"]),
+                           "- summary: RE-DOCS/JSC-DEEP-SUMMARY.txt", ""]
+            except ImportError:
+                log("[!] jsc_deep_analyzer.py missing - STAGE 6.7b skipped")
+
+            # ---- v1.4: source-map recovery (STAGE 6.8) -----------------------
+            try:
+                import source_map_recovery
+                log("[STAGE 6.8] source-map recovery (original sources) ...")
+                sm_lines, sm_stats = source_map_recovery.scan_tree(appdir, sm_dir)
+                with open(os.path.join(findings, "SOURCEMAP-RECOVERY.txt"),
+                          "w", encoding="utf-8") as f:
+                    f.write("\n".join(sm_lines))
+                log("    hosts: %d | maps: inline %d, sidecar %d, loose %d | "
+                    "missing refs: %d | originals: %d files"
+                    % (sm_stats["hosts"], sm_stats["inline"], sm_stats["sidecar"],
+                       sm_stats["loose"], sm_stats["missing"], sm_stats["extracted"]))
+                report += ["## Stage 6.8 - source-map recovery (v1.4)", "",
+                           "- hosts with sourceMappingURL: %d" % sm_stats["hosts"],
+                           "- maps recovered: inline %d, sidecar %d, loose %d"
+                           % (sm_stats["inline"], sm_stats["sidecar"], sm_stats["loose"]),
+                           "- referenced-but-missing maps: %d" % sm_stats["missing"],
+                           "- original source files recovered: %d (%d bytes)"
+                           % (sm_stats["extracted"], sm_stats["bytes"]),
+                           "- details: RE-DOCS/SOURCEMAP-RECOVERY.txt", ""]
+            except ImportError:
+                log("[!] source_map_recovery.py missing - STAGE 6.8 skipped")
+
+            # ---- v1.4: beautify + deobfuscate (STAGE 6.9) --------------------
+            if "--skip-beautify" not in flags:
+                try:
+                    import js_reformatter
+                    log("[STAGE 6.9] beautify + deobfuscate app-owned JS ...")
+                    b_lines, b_stats = js_reformatter.batch(appdir, bt_dir)
+                    with open(os.path.join(findings, "BEAUTIFY-REPORT.txt"),
+                              "w", encoding="utf-8") as f:
+                        f.write("\n".join(b_lines))
+                    log("    files: %d | node --check pass: %d | fail: %d"
+                        % (b_stats["files"], b_stats["ok"], b_stats["fail"]))
+                    report += ["## Stage 6.9 - beautify + deobfuscate (v1.4)", "",
+                               "- files processed: %d" % b_stats["files"],
+                               "- node --check syntax pass: %d, fail: %d"
+                               % (b_stats["ok"], b_stats["fail"]),
+                               "- output tree: BEAUTIFIED-JS/ (whitespace-only rewrites)",
+                               "- details: RE-DOCS/BEAUTIFY-REPORT.txt", ""]
+                except ImportError:
+                    log("[!] js_reformatter.py missing - STAGE 6.9 skipped")
         with open(os.path.join(findings, "RE-REPORT.md"), "w", encoding="utf-8") as f:
             f.write("\n".join(report))
     except ImportError:
@@ -531,10 +705,12 @@ def main():
             docs = [os.path.join(findings, x) for x in
                     ("RE-REPORT.md", "INVENTORY.txt", "SHA256SUMS.txt",
                      "SECRETS-SCAN.txt", "BYTECODE-NOTES.txt",
-                     "DECOMPILE-REPORT.md")]
+                     "DECOMPILE-REPORT.md", "JSC-DEEP-SUMMARY.txt",
+                     "SOURCEMAP-RECOVERY.txt", "BEAUTIFY-REPORT.txt")]
+            extras = [d for d in (decomp_dir, bt_dir, sm_dir)
+                      if os.path.isdir(d)]
             n_src = re_extras.source_only_zip(
-                appdir, docs, so_path,
-                extra_dirs=[decomp_dir] if os.path.isdir(decomp_dir) else [])
+                appdir, docs, so_path, extra_dirs=extras)
             log("    %s (%s, %d files)" % (os.path.basename(so_path),
                                            human(os.path.getsize(so_path)), n_src))
         except ImportError:

@@ -8,16 +8,21 @@
 
  Modules:
    1. secrets_scan()      - find embedded API keys / tokens / private keys
+                            (v1.3: venv/site-packages/python-runtime skipped)
    2. bytecode_notes()    - detect bytenode/V8 .jsc protection, classify
                             stub-vs-real .js files, pull strings + URLs
                             out of the bytecode (no execution, read only)
    3. source_only_zip()   - pack ONLY the recoverable app source
                             (code files, node_modules excluded) into a
                             small -SOURCE-ONLY.zip deliverable
+   4. app_map()           - v1.3: map the recovered source for humans -
+                            app package.json, main entry (.js vs .jsc),
+                            frameworks, key configs, biggest code files
 ============================================================================
 """
 import os
 import re
+import json
 import zipfile
 
 MB = 1024 * 1024
@@ -43,8 +48,12 @@ SECRET_PATTERNS = [
 MAX_SCAN_BYTES = 8 * MB
 
 
-def secrets_scan(appdir, out_txt, skip_dirs=("node_modules",)):
-    """Scan candidate source files for embedded secrets. Returns (report_lines, hits)."""
+def secrets_scan(appdir, out_txt, skip_dirs=("node_modules", "venv", ".venv",
+                                             "site-packages", "__pycache__",
+                                             "python-runtime")):
+    """Scan candidate source files for embedded secrets. Returns (report_lines, hits).
+    v1.3: bundled Python environments (venv/site-packages/python-runtime) are
+    skipped too - vendored pip/PIL license strings caused false positives."""
     exts = {".js", ".mjs", ".cjs", ".ts", ".tsx", ".jsx", ".json", ".html",
             ".css", ".py", ".yml", ".yaml", ".env", ".txt", ".md", ".xml"}
     lines = ["SECRETS-SCAN - %s" % os.path.basename(appdir.rstrip('/\\')),
@@ -204,7 +213,142 @@ def bytecode_notes(appdir, out_txt, skip_dirs=("node_modules",)):
 
 
 # ---------------------------------------------------------------------------
-# 3. SOURCE-ONLY ZIP
+# 4. APP MAP (v1.3) - the recovered source, mapped for humans
+# ---------------------------------------------------------------------------
+FRAMEWORK_HINTS = [
+    ("React",          ("react", "react-dom")),
+    ("Vue",            ("vue",)),
+    ("Svelte",         ("svelte",)),
+    ("Next.js",        ("next",)),
+    ("Angular",        ("@angular/core",)),
+    ("Vite",           ("vite",)),
+    ("webpack",        ("webpack",)),
+    ("TypeScript",     ("typescript",)),
+    ("Tailwind CSS",   ("tailwindcss",)),
+    ("bytenode",       ("bytenode",)),
+    ("express",        ("express",)),
+    ("socket.io",      ("socket.io",)),
+    ("Prisma",         ("prisma",)),
+    ("SQLite",         ("better-sqlite3", "sqlite3")),
+    ("Electron",       ("electron", "electron-builder")),
+    ("TensorFlow.js",  ("@tensorflow/tfjs",)),
+    ("vosk (STT)",     ("vosk",)),
+]
+
+CONFIG_HINTS = ("electron-builder.yml", "electron-builder.json", "electron-builder.yaml",
+                "vite.config.", "webpack.config.", "next.config.", "tailwind.config.",
+                "tsconfig.json", "jsconfig.json", ".env", "forge.config.")
+
+
+def app_map(appdir, out_txt, skip_dirs=("node_modules", ".git", "__pycache__")):
+    """
+    Walk the extracted app tree and document what source we actually have:
+      - app-level package.json files (name/version/main), node_modules excluded
+      - whether the main entry is readable .js or a bytenode .jsc stub
+      - frameworks / key config files detected
+      - source directories ranked by code-file count, biggest code files
+    Returns (report_lines, stats {app_packages, frameworks, mains}).
+    """
+    packages, config_hits, code_files = [], [], []
+    src_dirs = {}
+    for dirpath, dirnames, filenames in os.walk(appdir):
+        rel_dir = os.path.relpath(dirpath, appdir).replace(os.sep, "/")
+        for fn in filenames:
+            full = os.path.join(dirpath, fn)
+            rel = (rel_dir + "/" + fn) if rel_dir != "." else fn
+            low = fn.lower()
+            if low == "package.json":
+                try:
+                    pj = json.load(open(full, encoding="utf-8", errors="replace"))
+                except Exception:
+                    continue
+                if isinstance(pj, dict) and pj.get("name"):
+                    deps = pj.get("dependencies") or {}
+                    dev = pj.get("devDependencies") or {}
+                    packages.append({
+                        "rel": rel, "name": pj.get("name"), "version": pj.get("version", "?"),
+                        "main": pj.get("main", ""), "n_deps": len(deps), "n_dev": len(dev),
+                        "all_deps": sorted(list(deps) + list(dev)),
+                    })
+            ext = os.path.splitext(fn)[1].lower()
+            if ext in {".js", ".mjs", ".cjs", ".ts", ".tsx", ".jsx"}:
+                try:
+                    code_files.append((os.path.getsize(full), rel))
+                    src_dirs[rel_dir] = src_dirs.get(rel_dir, 0) + 1
+                except OSError:
+                    continue
+            if low.startswith(CONFIG_HINTS) or low in (".env", ".env.local"):
+                config_hits.append(rel)
+
+    # app-level packages = package.json outside node_modules, shallowest first
+    app_pkgs = sorted([p for p in packages if "node_modules" not in p["rel"]],
+                      key=lambda p: p["rel"].count("/"))
+    deps_pool = sorted(set(d for p in app_pkgs for d in p["all_deps"]))
+    frameworks = [name for name, hints in FRAMEWORK_HINTS
+                  if any(h in deps_pool for h in hints)]
+
+    lines = ["APP-MAP - %s" % os.path.basename(appdir.rstrip('/\\')),
+             "=" * 60, "", "Where the app source actually lives and how it is built.", ""]
+
+    if app_pkgs:
+        lines.append("App package.json files (outside node_modules): %d" % len(app_pkgs))
+        lines.append("-" * 60)
+        for p in app_pkgs[:10]:
+            lines.append("  %s" % p["rel"])
+            lines.append("    name %s  version %s  deps %d (%d dev)"
+                         % (p["name"], p["version"], p["n_deps"], p["n_dev"]))
+            if p["main"]:
+                entry_dir = os.path.dirname(os.path.join(appdir, p["rel"]))
+                entry = os.path.normpath(os.path.join(entry_dir, p["main"]))
+                entry_rel = os.path.relpath(entry, appdir).replace(os.sep, "/")
+                kind = "?"
+                if os.path.isfile(entry + ".jsc") or p["main"].endswith(".jsc"):
+                    kind = "bytenode-protected (.jsc)"
+                elif os.path.isfile(entry):
+                    kind = "readable (.js present)"
+                lines.append("    main -> %s  [%s]" % (entry_rel, kind))
+        lines.append("")
+        lines.append("Frameworks / key dependencies detected:")
+        lines.append("-" * 60)
+        lines += ["  - %s" % f for f in frameworks] or ["  - none detected"]
+        lines.append("")
+    else:
+        lines.append("No app-level package.json found (bundled/minified app?).")
+        lines.append("")
+
+    if config_hits:
+        lines.append("Build/config files found:")
+        lines.append("-" * 60)
+        lines += ["  - %s" % c for c in sorted(config_hits)[:25]]
+        lines.append("")
+
+    if src_dirs:
+        lines.append("Source directories by code-file count (top 15):")
+        lines.append("-" * 60)
+        for d, c in sorted(src_dirs.items(), key=lambda kv: -kv[1])[:15]:
+            lines.append("  %5d files  %s" % (c, d))
+        lines.append("")
+
+    if code_files:
+        lines.append("Top 25 largest code files:")
+        lines.append("-" * 60)
+        for sz, rel in sorted(code_files, key=lambda kv: -kv[0])[:25]:
+            lines.append("  %9s  %s" % ("%.1f KB" % (sz / 1024.0), rel))
+        lines.append("")
+        lines.append("Total code files scanned: %d" % len(code_files))
+
+    with open(out_txt, "w", encoding="utf-8") as f:
+        f.write("\n".join(lines))
+    stats = {
+        "app_packages": len(app_pkgs),
+        "frameworks": frameworks,
+        "mains": [p["main"] for p in app_pkgs[:5] if p["main"]],
+    }
+    return lines, stats
+
+
+# ---------------------------------------------------------------------------
+# SOURCE-ONLY ZIP
 # ---------------------------------------------------------------------------
 CODE_EXTS = {".js", ".mjs", ".cjs", ".ts", ".tsx", ".jsx", ".json",
              ".html", ".htm", ".css", ".scss", ".py", ".yml", ".yaml",

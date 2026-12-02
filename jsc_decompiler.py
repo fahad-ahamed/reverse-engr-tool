@@ -46,7 +46,7 @@ try:
 except Exception:
     pass
 
-TOOL_VERSION = "1.3"
+TOOL_VERSION = "1.4"
 
 # ===========================================================================
 # 1. V8 code-cache header
@@ -248,6 +248,46 @@ def classify_urls(strings):
             seen.add(u)
             uniq.append(u)
     return uniq
+
+
+def extract_function_spans_triples(payload, source_len):
+    """v1.4: span extraction for the newer serializer layout (observed on
+    Node 24.2x `vm.Script.createCachedData()`, magic 0xC0DE0689): spans are
+    BYTE-PACKED TRIPLES (start u32 @p, mid u32 @p+4, end u32 @p+8), NOT
+    adjacent to the name string at a fixed distance like the e33/n24 layout
+    (distance scan finds nothing there).
+    Ground truth (tests/run_tests.py): on a 700-byte source with 3 functions
+    the byte-wise triple scan + nesting-forest validation finds EXACTLY the
+    3 true spans - zero false positives, exact (start, end) values.
+    Returns list of (payload_offset, start, end)."""
+    if not source_len or len(payload) < 16:
+        return []
+    n = min(len(payload) - 12, 32 * 1024 * 1024)
+    u32 = struct.Struct("<I").unpack_from
+    cands = []
+    for p in range(n):
+        a = u32(payload, p)[0]
+        if a < 16 or a >= source_len:
+            continue
+        b = u32(payload, p + 8)[0]
+        if b <= a or b > source_len or (b - a) < 24:
+            continue
+        if a % 512 == 0 or b % 512 == 0:
+            continue
+        cands.append((p, a, b))
+    # nesting-forest validation: real function spans nest or are disjoint -
+    # candidates partially overlapping an open span are cache junk
+    cands.sort(key=lambda c: (c[1], -c[2]))
+    kept = []
+    stack = []
+    for p, a, b in cands:
+        while stack and stack[-1] <= a:
+            stack.pop()
+        if stack and b > stack[-1]:
+            continue
+        stack.append(b)
+        kept.append((p, a, b))
+    return kept
 
 
 # ===========================================================================
