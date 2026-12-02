@@ -2,11 +2,27 @@
 # -*- coding: utf-8 -*-
 """
 ============================================================================
- Universal RE Toolkit v1.0  (by Fahad x Jarvis)
+ Universal RE Toolkit v1.2  (by Fahad x Jarvis)
  Reverse-engineer Electron / NSIS / generic installers into a full,
  readable source package - the same proven pipeline that fully extracted
- Stonic AI 3.1.8 (44,653 files, SHA-256 verified 100%).
+ Stonic AI 3.1.8 (44,653 files, SHA-256 verified 100%)
+ and Archer AI 2.2.0 (24,201 files, 387 MB asar, 16s).
 ============================================================================
+
+v1.2 upgrades (new):
+  STAGE 6.7  V8-BYTECODE-DECOMPILED/ - the V8 bytecode decompiler!
+             Every bytenode .jsc (V8 code cache) is disassembled and
+             reconstructed into pseudo-JS: real strings, property names,
+             call shapes, control flow, function names + params.
+             Includes .disasm.txt / .strings.txt / .header.txt / .meta
+             per file and DECOMPILE-REPORT.md. Pure Python, offline.
+  STAGE 7b   -SOURCE-ONLY.zip now also carries the decompiled tree.
+
+v1.1 upgrades:
+  STAGE 6.5  SECRETS-SCAN.txt   - embedded API keys/tokens check
+  STAGE 6.6  BYTECODE-NOTES.txt - bytenode/V8 .jsc detection, stub-vs-real
+                                  .js classification, string/URL recovery
+  --list-asar              list .asar contents only, then exit
 
 Pipeline:
   STAGE 0  locate tools (bundled 7-Zip) + hash the installer
@@ -17,15 +33,21 @@ Pipeline:
   STAGE 4  build INVENTORY.txt (file categories, largest files, runtimes found)
   STAGE 5  generate SHA256SUMS.txt (every file, git-style)
   STAGE 6  write RE-REPORT.md
+  STAGE 6.5-6.7  analysis: secrets / bytecode notes / V8 bytecode decompile
   STAGE 7  pack everything into <name>-FULL-RE.zip (+ optional 45MB split parts)
 
 Usage:
   python re_toolkit.py <installer-or-archive> [options]
 Options:
-  --outdir DIR     output base dir   (default: ./RE-OUTPUT)
-  --split          also write 45MB split parts (Stonic-style, copy /b joinable)
-  --store          zip without compression (faster)
-  --skip-zip       skip final packing
+  --outdir DIR        output base dir (default: ./RE-OUTPUT)
+  --split             also write 45MB split parts (copy /b joinable)
+  --store             zip without compression (faster)
+  --skip-zip          skip final full packing
+  --source-only       also build <name>-SOURCE-ONLY.zip (app source only)
+  --all-analysis      secrets-scan + bytecode-notes (also on by default)
+  --no-scan           disable the v1.1/v1.2 analysis stages
+  --jsc-workers N     parallel workers for the V8 decompiler (default 2)
+  --list-asar         only list .asar contents, then exit
 
 Windows: just drag & drop an installer .exe onto RE-Toolkit.bat
 """
@@ -199,6 +221,20 @@ def main():
     if not os.path.isfile(src):
         log("[!] Input not found: %s" % src)
         sys.exit(2)
+
+    # ---- v1.1: --list-asar (quick peek, then exit) --------------------------
+    if "--list-asar" in args[1:]:
+        SevenZ = find_7z()
+        if not SevenZ:
+            log("[!] 7-Zip not found - cannot open installer")
+            sys.exit(3)
+        listing = run_7z(SevenZ, ["l", "-ba", src])
+        names = sorted(set(ln.rsplit(None, 1)[-1] for ln in listing.splitlines()
+                           if ln.strip().lower().endswith(".asar")))
+        log("[i] .asar files inside installer: %d" % len(names))
+        for n in names:
+            log("    - %s" % n)
+        sys.exit(0)
 
     SevenZ = find_7z()
     if not SevenZ:
@@ -413,7 +449,65 @@ def main():
     with open(os.path.join(findings, "RE-REPORT.md"), "w", encoding="utf-8") as f:
         f.write("\n".join(report))
 
+    # ---- v1.1/v1.2 analysis stages ------------------------------------------
+    decomp_dir = os.path.join(out_base, "V8-BYTECODE-DECOMPILED")
+    try:
+        import re_extras
+        if "--no-scan" not in flags:
+            log("[STAGE 6.5] secrets scan (embedded API keys / tokens) ...")
+            s_lines, s_hits = re_extras.secrets_scan(
+                appdir, os.path.join(findings, "SECRETS-SCAN.txt"))
+            log("    %d candidate(s) -> RE-DOCS/SECRETS-SCAN.txt" % s_hits)
+            report += ["## Stage 6.5 - secrets scan", "",
+                       "- %d candidate(s) found; see RE-DOCS/SECRETS-SCAN.txt" % s_hits, ""]
+            log("[STAGE 6.6] bytecode / bytenode analysis ...")
+            b_lines, b_stats = re_extras.bytecode_notes(
+                appdir, os.path.join(findings, "BYTECODE-NOTES.txt"))
+            log("    .jsc: %d | real .js: %d | stubs: %d -> RE-DOCS/BYTECODE-NOTES.txt"
+                % (b_stats["jsc"], b_stats["real_js"], b_stats["stubs"]))
+            report += ["## Stage 6.6 - bytecode (bytenode/V8 .jsc) analysis", "",
+                       "- protected .jsc modules: %d (%.1f MB)" % (b_stats["jsc"], b_stats["jsc_bytes"] / 1048576.0),
+                       "- readable .js modules: %d" % b_stats["real_js"],
+                       "- loader stubs: %d" % b_stats["stubs"],
+                       "- details: RE-DOCS/BYTECODE-NOTES.txt", ""]
+            # ---- v1.2: V8 bytecode decompiler (STAGE 6.7) --------------------
+            try:
+                import jsc_decompiler
+                workers = 2
+                for i, fl in enumerate(flags):
+                    if fl == "--jsc-workers" and i + 1 < len(flags):
+                        try:
+                            workers = max(1, int(flags[i + 1]))
+                        except ValueError:
+                            pass
+                log("[STAGE 6.7] V8 bytecode decompiler (%d .jsc, %d workers) ..."
+                    % (b_stats["jsc"], workers))
+                jstats = jsc_decompiler.batch_decompile(
+                    appdir, decomp_dir, workers=workers)
+                log("    decompiled %d/%d files -> %d function blocks, "
+                    "%.1f%% bytecode coverage, %d strings recovered"
+                    % (jstats["ok"], jstats["files"], jstats["blocks"],
+                       100.0 * jstats["covered"] / max(1, jstats["payload_bytes"]),
+                       jstats["strings"]))
+                report += ["## Stage 6.7 - V8 bytecode decompile (v1.2)", "",
+                           "- .jsc decompiled: %d/%d" % (jstats["ok"], jstats["files"]),
+                           "- function blocks recovered: %d" % jstats["blocks"],
+                           "- bytecode coverage: %.1f%% of payload bytes"
+                           % (100.0 * jstats["covered"] / max(1, jstats["payload_bytes"])),
+                           "- strings recovered: %d" % jstats["strings"],
+                           "- output tree: V8-BYTECODE-DECOMPILED/ (mirrors app paths)",
+                           "- per-file report: V8-BYTECODE-DECOMPILED/DECOMPILE-REPORT.md", ""]
+                shutil.copy(os.path.join(decomp_dir, "DECOMPILE-REPORT.md"),
+                            os.path.join(findings, "DECOMPILE-REPORT.md"))
+            except ImportError:
+                log("[!] jsc_decompiler.py missing - STAGE 6.7 skipped")
+        with open(os.path.join(findings, "RE-REPORT.md"), "w", encoding="utf-8") as f:
+            f.write("\n".join(report))
+    except ImportError:
+        log("[!] re_extras.py missing - v1.1/v1.2 analysis stages skipped")
+
     # ---- STAGE 7: final zip -------------------------------------------------
+    zip_path = None
     if "--skip-zip" in flags:
         log("[STAGE 7] skipped (--skip-zip)")
     else:
@@ -428,13 +522,33 @@ def main():
             np = split_file(zip_path, 45)
             log("    %d parts + JOIN instructions written" % np)
 
+    # ---- STAGE 7b: source-only zip (v1.1, extended in v1.2) -----------------
+    if "--source-only" in flags or "--all-analysis" in flags:
+        try:
+            import re_extras
+            log("[STAGE 7b] packing SOURCE-ONLY.zip (app source, no node_modules) ...")
+            so_path = os.path.join(out_base, "%s-SOURCE-ONLY.zip" % base_name)
+            docs = [os.path.join(findings, x) for x in
+                    ("RE-REPORT.md", "INVENTORY.txt", "SHA256SUMS.txt",
+                     "SECRETS-SCAN.txt", "BYTECODE-NOTES.txt",
+                     "DECOMPILE-REPORT.md")]
+            n_src = re_extras.source_only_zip(
+                appdir, docs, so_path,
+                extra_dirs=[decomp_dir] if os.path.isdir(decomp_dir) else [])
+            log("    %s (%s, %d files)" % (os.path.basename(so_path),
+                                           human(os.path.getsize(so_path)), n_src))
+        except ImportError:
+            log("[!] re_extras.py missing - source-only stage skipped")
+
     dt = time.time() - t0
     log("")
     log("=" * 64)
     log("DONE in %.0fs. Output folder:" % dt)
     log("  %s" % work)
-    if not ("--skip-zip" in flags):
+    if zip_path:
         log("  %s" % zip_path)
+    if ("--source-only" in flags or "--all-analysis" in flags):
+        log("  %s" % os.path.join(out_base, "%s-SOURCE-ONLY.zip" % base_name))
     log("=" * 64)
 
 

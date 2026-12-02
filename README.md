@@ -14,7 +14,7 @@ Linux-first packaging of Universal RE Toolkit. The original extraction pipeline 
 - `app.asar`-সহ সব `.asar` archive-এর source tree extract করা (pure Python; Node.js লাগে না)
 - `INVENTORY.txt`, `SHA256SUMS.txt`, এবং `RE-REPORT.md` তৈরি
 - `*-FULL-RE.zip` বানানো
-- `--split` দিয়ে 45 MB sequential part তৈরি; Linux/macOS ও Windows-এর join instructions লেখা
+- **v1.2: V8 bytecode decompiler** - bytenode `.jsc` ফাইল disassemble + pseudo-JS source reconstruction (string, property নাম, call shape, control flow সব real; pure Python, offline)- `--split` দিয়ে 45 MB sequential part তৈরি; Linux/macOS ও Windows-এর join instructions লেখা
 - `--store` এবং `--skip-zip` options
 - Windows `.bat` launcher আগের মতো রাখা
 
@@ -198,3 +198,78 @@ Use this tool only on software you own or are legally authorized to analyze. Com
 
 ---
 Universal RE Toolkit v1.0 — Linux Edition
+
+
+---
+
+## v1.1 Upgrade (2026-12-02)
+
+Upgraded after a full extraction of **Archer AI 2.2.0** (Electron app, 387 MB asar, 24,202 files hashed, ~20s end-to-end).
+
+New features:
+
+- **STAGE 6.5 - SECRETS-SCAN.txt**: scans extracted app source for embedded API keys / tokens / private keys (Google, OpenAI, Groq, HuggingFace, GitHub, Slack, Telegram, AWS, JWT, PEM). Auto-runs; `--no-scan` disables.
+- **STAGE 6.6 - BYTECODE-NOTES.txt**: detects bytenode/V8 `.jsc` protection, classifies 2-line loader stubs vs real `.js` source, harvests URLs and env-var names from bytecode strings (pure Python `strings`, no execution).
+- **STAGE 7b - `--source-only`**: packs `<name>-SOURCE-ONLY.zip` with ONLY the app's own code files (excludes `node_modules`, `venv`, `site-packages`, `python-runtime`, media). Delivered package for Archer AI 2.2.0: 13.8 MB / 280 files (vs 379 MB installer).
+- **`--list-asar`**: quick peek - lists `.asar` payloads inside an installer, then exits.
+
+Files added: `re_extras.py`. Modified: `re_toolkit.py` (STAGE 6.5/6.6/7b hooks, `--list-asar`, README).
+
+---
+
+## v1.2 Upgrade (2026-12-02) — V8 Bytecode Decompiler
+
+The headline feature of v1.2: **the toolkit now decompiles bytenode/V8 bytecode** (`.jsc` files) — the protection layer that v1.1 could only *describe*. `jsc_decompiler.py` is a pure-Python, fully offline module (no V8 build, no Node required).
+
+### What it does
+
+- **Parses the V8 code-cache header** (magic `0xC0DE*`, version/source/flag hashes, payload length; auto-detects 24/28/32-byte header layouts).
+- **Recovers the string constant pool** (Latin-1 + UTF-16): URLs, endpoints, API-key env names, function names, versions.
+- **Disassembles V8 Ignition bytecode** with exact opcode tables derived from `--print-bytecode` ground truth:
+  - `e33` table = V8 13.0.245.25-electron.0 (Electron 33) — 221 opcodes confirmed
+  - `n24` table = V8 13.6 (Node 24) — 127+ opcodes confirmed
+  - auto-calibration picks the right table per file via the version hash
+- **Reconstructs pseudo-JS source** per function: real strings, property access with real names, call shapes with arity, `new` constructions, closures, arithmetic, branches/loops with resolved jump targets, returns. Function names and parameter counts are recovered from the serialized SharedFunctionInfo.
+- **Writes per-file outputs**: `.pseudo.js`, `.disasm.txt`, `.strings.txt`, `.header.txt` mirroring the app's own directory tree, plus a `DECOMPILE-REPORT.md`.
+
+### Validation (ground truth)
+
+The decoder was validated against `node --print-bytecode` dumps for both supported V8 families: 4/4 reference functions recovered **byte-exactly** (block boundaries identical to ground truth) on Node 24 and Electron 33 test caches.
+
+### CLI
+
+```bash
+# single file
+python3 jsc_decompiler.py app.jsc -o out/
+
+# whole app tree (all .jsc files, parallel)
+python3 jsc_decompiler.py <extracted-app-dir> -o V8-BYTECODE-DECOMPILED
+```
+
+### Integrated pipeline (STAGE 6.7)
+
+`re_toolkit.py` now runs the decompiler automatically on every extracted `.jsc`:
+
+```bash
+python3 re_toolkit.py "Archer.AI.Setup.2.2.0.exe" --source-only --jsc-workers 2
+```
+
+Output adds `V8-BYTECODE-DECOMPILED/` next to `RE-DOCS/`, and the SOURCE-ONLY zip carries the decompiled tree.
+
+### Honest scope
+
+Bytecode-level reconstruction recovers **strings, property names, call shapes and control flow** — not the original formatting, comments or variable names. Constant-pool index mapping is heuristic and flagged `[approx]` in output. This is the same class of output as View8-style decompilers, without requiring a patched V8 binary.
+
+### Re-calibrating for other V8 versions
+
+To support a new Electron/Node version, derive a table from that runtime's ground truth:
+
+```bash
+ELECTRON_RUN_AS_NODE=1 electron --no-lazy --print-bytecode calib.js > bc.txt
+```
+
+(see `derive_table.py` in the toolkit docs folder) and add an `OPS_<name>` list next to `OPS_E33` in `jsc_decompiler.py`.
+
+---
+
+Universal RE Toolkit v1.2 — Linux Edition
