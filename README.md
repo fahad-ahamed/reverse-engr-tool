@@ -1,4 +1,4 @@
-# Universal RE Toolkit v1.4 — Linux Edition
+# Universal RE Toolkit v1.5 — Linux Edition
 
 Linux-first packaging of Universal RE Toolkit. The original extraction pipeline and core analysis stages are preserved; Linux launch/dependency handling and split-archive instructions have been added. The Windows launcher and bundled Windows 7-Zip files are retained for Windows users.
 
@@ -324,3 +324,47 @@ Files added: `source_map_recovery.py`, `js_reformatter.py`, `jsc_deep_analyzer.p
 ---
 
 Universal RE Toolkit v1.4 — Linux Edition
+
+
+---
+
+## v1.5 Upgrade (2026-12-02) — FULL-CODEBASE RECOVERY (STAGE 6.10) + 10/10 verified test suite
+
+এই ভার্সনের মূল feature: **মূল codebase recovery** — extracted app tree (বা `.asar`) থেকে পুরো app-এর নিজের কোড একটা unified, browsable tree-তে জড়ো করা: `CODEBASE-RECOVERED/`। প্রতিটা ফাইল তার "সেরা সম্ভব recovery পথে" যায় এবং প্রতিটার সৎ fidelity class রেকর্ড হয়:
+
+| class | মানে |
+|---|---|
+| `ORIGINAL` | readable ফাইল byte-verbatim কপি — লেখার পরে sha256 in/out verify |
+| `MAP_ORIGINAL` | shipped source map-এর `sourcesContent` থেকে **byte-exact original source** (আসল নাম + comment + formatting) |
+| `BEAUTIFIED` | minified bundle → whitespace-only re-indent + escape/concat fold; semantics preserved, প্রতিটা আউটপুট `node --check`-verified (formatting/comment original নয়) |
+| `PSEUDO_JSC` | bytenode `.jsc` → pseudo-source: string, property/function/closure-captured নাম, source span, exact original source length (comment/whitespace/stack-local নাম cache-এ ফিজিক্যালি নেই) |
+| `BINARY_SKIPPED` / `OTHER_SKIPPED` | কোড নয় — শুধু গোনা হয়, কখনো guess করা হয় না |
+
+Output: `_RECOVERY/MANIFEST.json` (per-file class + sha256 in/out + bytes) এবং `_RECOVERY/RECOVERY-MATRIX.md` — পুরো matrix প্রতিটা run-এ executed check থেকে আসে।
+
+### CLI
+
+```bash
+# extracted app dir বা .asar — সরাসরি মূল codebase recovery
+python3 re_toolkit.py --recover-codebase "/path/to/app.asar-extracted"
+python3 re_toolkit.py --recover-codebase "/path/to/app.asar" --outdir ./out
+
+# standalone module
+python3 codebase_recovery.py "/path/to/app-dir" -o CODEBASE-RECOVERED --workers 2
+```
+
+Full installer pipeline-এও STAGE 6.10 auto-run হয় এবং `CODEBASE-RECOVERED/` tree-টা `--source-only` zip-এও যায়।
+
+### Real-world verification (Archer AI 2.2.0, extracted tree)
+
+8 সেকেন্ডে সম্পূর্ণ run: **81/81 .jsc decompiled** (1,594 function blocks, 17,602 strings, 180 spans), 171 ORIGINAL byte-exact, 6 BEAUTIFIED (node --check 6 pass / 0 fail), vendor excluded — মোট 1,224 ফাইল, প্রতিটার সৎ class সহ manifest।
+
+### Test suite এখন 10/10
+
+`tests/run_tests.py` — আগের 7/7 ground-truth suite + নতুন **T6** (fixture app-এ end-to-end recovery: ORIGINAL sha256 byte-exact, BEAUTIFIED node --check + runtime semantic match, .jsc pseudo-source names/strings/src_len EXACT, stripped comment ও vendor tree-তে leak করে না, manifest স্ব-সংগত) এবং **T7** (`--recover-codebase` CLI end-to-end)। Fixture builder: `tests/make_fixture_app.js` (readable + minified + real `.jsc` + binary + vendor — Node built-ins only)।
+
+> **নোট:** v1.5-এর আগের release-এ `tests/` ফোল্ডারটা GitHub-এ push হয়নি — ফলে root `run_tests.py` একা চলত না। v1.5-এ `tests/` ফোল্ডার আবার যোগ করা হয়েছে এবং root `run_tests.py`-কে launcher shim বানানো হয়েছে (root থেকে বা `tests/` থেকে দুইভাবেই চলে)।
+
+---
+
+Universal RE Toolkit v1.5 — Linux Edition

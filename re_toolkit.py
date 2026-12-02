@@ -2,23 +2,31 @@
 # -*- coding: utf-8 -*-
 """
 ============================================================================
- Universal RE Toolkit v1.4  (by Fahad x Jarvis)
+ Universal RE Toolkit v1.5  (by Fahad x Jarvis)
  Reverse-engineer Electron / NSIS / generic installers into a full,
  readable source package - the same proven pipeline that fully extracted
  Stonic AI 3.1.8 (44,653 files, SHA-256 verified 100%)
  and Archer AI 2.2.0 (24,201 files, 387 MB asar, 16s).
 ============================================================================
 
-v1.2 upgrades (new):
-  STAGE 6.7  V8-BYTECODE-DECOMPILED/ - the V8 bytecode decompiler!
-             Every bytenode .jsc (V8 code cache) is disassembled and
-             reconstructed into pseudo-JS: real strings, property names,
-             call shapes, control flow, function names + params.
-             Includes .disasm.txt / .strings.txt / .header.txt / .meta
-             per file and DECOMPILE-REPORT.md. Pure Python, offline.
-  STAGE 7b   -SOURCE-ONLY.zip now also carries the decompiled tree.
+v1.5 upgrades (new):
+  STAGE 6.10 FULL-CODEBASE RECOVERY - codebase_recovery.py assembles ONE
+             coherent recovered-codebase tree (CODEBASE-RECOVERED/): every
+             app-owned file routed through its best path - readable files
+             copied byte-verbatim (sha256 verified), minified bundles
+             beautified (node --check verified), .jsc decompiled to
+             pseudo-source, shipped source maps written as byte-exact
+             originals - plus _RECOVERY/MANIFEST.json (per-file class +
+             sha256 in/out) and _RECOVERY/RECOVERY-MATRIX.md (the honest
+             fidelity matrix).
+  --recover-codebase DIR|app.asar - run the full-codebase recovery
+             directly on an extracted tree or asar, no installer needed.
+  TESTS      tests/run_tests.py - now 10 executed checks: the 7/7 v1.4
+             ground-truth suite + T6 end-to-end codebase recovery (byte-
+             exact, syntax, vendor exclusion, manifest consistency) and
+             T7 the --recover-codebase CLI on a fixture app.
 
-v1.4 upgrades (new):
+v1.4 upgrades:
   STAGE 6.8  SOURCE-MAP RECOVERY - sidecar/inline/loose source maps are
              harvested and sourcesContent written out: the ONLY path to
              byte-exact ORIGINAL source (real names, comments, formatting).
@@ -60,13 +68,19 @@ Pipeline:
   STAGE 4  build INVENTORY.txt (file categories, largest files, runtimes found)
   STAGE 5  generate SHA256SUMS.txt (every file, git-style)
   STAGE 6  write RE-REPORT.md
-  STAGE 6.5-6.7  analysis: secrets / bytecode notes / V8 bytecode decompile
+  STAGE 6.5-6.10 analysis: secrets / bytecode notes / V8 bytecode decompile /
+           deep jsc analysis / source-map recovery / beautify /
+           FULL-CODEBASE RECOVERY (CODEBASE-RECOVERED/)
   STAGE 7  pack everything into <name>-FULL-RE.zip (+ optional 45MB split parts)
 
 Usage:
   python re_toolkit.py <installer-or-archive> [options]
+  python re_toolkit.py --recover-codebase <extracted-app-dir-or-app.asar>
 Options:
   --outdir DIR        output base dir (default: ./RE-OUTPUT)
+  --recover-codebase TARGET
+                      v1.5: run FULL-CODEBASE RECOVERY directly on an
+                      extracted app dir or a .asar, then exit
   --verify-yml FILE   verify installer SHA-512/size against an electron-builder
                       latest.yml manifest before extracting (v1.3)
   --split             also write 45MB split parts (copy /b joinable)
@@ -279,6 +293,47 @@ def main():
     if not args:
         print(__doc__)
         sys.exit(1)
+
+    # ---- v1.5: --recover-codebase (direct full-codebase recovery) ----------
+    if "--recover-codebase" in args:
+        idx = args.index("--recover-codebase")
+        if idx + 1 >= len(args):
+            log("[!] --recover-codebase needs a directory or .asar argument")
+            sys.exit(2)
+        target = os.path.abspath(args[idx + 1])
+        outdir_opt = None
+        if "--outdir" in args:
+            outdir_opt = os.path.abspath(args[args.index("--outdir") + 1])
+        workers = 2
+        if "--jsc-workers" in args:
+            try:
+                workers = max(1, int(args[args.index("--jsc-workers") + 1]))
+            except (ValueError, IndexError):
+                pass
+        try:
+            import codebase_recovery as C
+        except ImportError:
+            log("[!] codebase_recovery.py missing - cannot recover codebase")
+            sys.exit(3)
+        if not os.path.isdir(target):
+            log("[!] not a directory or .asar: %s" % target)
+            sys.exit(2)
+        log("[STAGE 6.10] FULL-CODEBASE RECOVERY on %s ..." % target)
+        out_dir = os.path.join(outdir_opt or os.getcwd(),
+                               "CODEBASE-RECOVERED")
+        lines, stats = C.recover_codebase(target, out_dir, workers=workers)
+        for ln in lines:
+            log(ln)
+        c = stats["counts"]
+        log("=" * 64)
+        log("DONE: %d files recovered -> %s" % (sum(c.values()), out_dir))
+        log("  ORIGINAL %d | MAP_ORIGINAL %d | BEAUTIFIED %d | PSEUDO_JSC %d"
+            % (c.get("ORIGINAL", 0), c.get("MAP_ORIGINAL", 0),
+               c.get("BEAUTIFIED", 0), c.get("PSEUDO_JSC", 0)))
+        log("  manifest: %s" % os.path.join(out_dir, "_RECOVERY",
+                                           "MANIFEST.json"))
+        sys.exit(0)
+
     src = os.path.abspath(args[0])
     flags = set(a.lower() for a in args[1:])
     outdir_opt = None
@@ -331,7 +386,7 @@ def main():
         os.makedirs(d, exist_ok=True)
 
     report = ["# RE-REPORT - %s" % base_name, "",
-              "Generated by Universal RE Toolkit v1.4", ""]
+              "Generated by Universal RE Toolkit v1.5", ""]
 
     # ---- STAGE 0: hash installer -----------------------------------------
     log("[STAGE 0] hashing installer ...")
@@ -562,6 +617,8 @@ def main():
     decomp_dir = os.path.join(out_base, "V8-BYTECODE-DECOMPILED")
     bt_dir = os.path.join(work, "BEAUTIFIED-JS")
     sm_dir = os.path.join(work, "SOURCEMAPS-RECOVERED")
+    cb_dir = None
+    workers = 2
     try:
         import re_extras
         if "--no-scan" not in flags:
@@ -675,6 +732,42 @@ def main():
                                "- details: RE-DOCS/BEAUTIFY-REPORT.txt", ""]
                 except ImportError:
                     log("[!] js_reformatter.py missing - STAGE 6.9 skipped")
+
+            # ---- v1.5: FULL-CODEBASE RECOVERY (STAGE 6.10) -------------------
+            try:
+                import codebase_recovery
+                cb_dir = os.path.join(work, "CODEBASE-RECOVERED")
+                log("[STAGE 6.10] FULL-CODEBASE RECOVERY (unified tree) ...")
+                c_lines, c_stats = codebase_recovery.recover_codebase(
+                    appdir, cb_dir, workers=workers)
+                with open(os.path.join(findings, "CODEBASE-RECOVERY.txt"),
+                          "w", encoding="utf-8") as f:
+                    f.write("\n".join(c_lines))
+                cc = c_stats["counts"]
+                log("    %d files recovered: ORIGINAL %d | MAP_ORIGINAL %d | "
+                    "BEAUTIFIED %d | PSEUDO_JSC %d"
+                    % (sum(cc.values()), cc.get("ORIGINAL", 0),
+                       cc.get("MAP_ORIGINAL", 0), cc.get("BEAUTIFIED", 0),
+                       cc.get("PSEUDO_JSC", 0)))
+                report += ["## Stage 6.10 - FULL-CODEBASE RECOVERY (v1.5)", "",
+                           "- recovered codebase tree: `CODEBASE-RECOVERED/`",
+                           "- ORIGINAL (byte-exact, sha256 verified): %d"
+                           % cc.get("ORIGINAL", 0),
+                           "- MAP_ORIGINAL (from source maps): %d"
+                           % cc.get("MAP_ORIGINAL", 0),
+                           "- BEAUTIFIED (minified -> re-indented, "
+                           "node --check %d pass / %d fail): %d"
+                           % (c_stats.get("check_ok", 0),
+                              c_stats.get("check_fail", 0),
+                              cc.get("BEAUTIFIED", 0)),
+                           "- PSEUDO_JSC (decompiled .jsc): %d"
+                           % cc.get("PSEUDO_JSC", 0),
+                           "- per-file manifest: CODEBASE-RECOVERED/_RECOVERY/"
+                           "MANIFEST.json",
+                           "- fidelity matrix: RE-DOCS/CODEBASE-RECOVERY.txt",
+                           ""]
+            except ImportError:
+                log("[!] codebase_recovery.py missing - STAGE 6.10 skipped")
         with open(os.path.join(findings, "RE-REPORT.md"), "w", encoding="utf-8") as f:
             f.write("\n".join(report))
     except ImportError:
@@ -706,9 +799,10 @@ def main():
                     ("RE-REPORT.md", "INVENTORY.txt", "SHA256SUMS.txt",
                      "SECRETS-SCAN.txt", "BYTECODE-NOTES.txt",
                      "DECOMPILE-REPORT.md", "JSC-DEEP-SUMMARY.txt",
-                     "SOURCEMAP-RECOVERY.txt", "BEAUTIFY-REPORT.txt")]
-            extras = [d for d in (decomp_dir, bt_dir, sm_dir)
-                      if os.path.isdir(d)]
+                     "SOURCEMAP-RECOVERY.txt", "BEAUTIFY-REPORT.txt",
+                     "CODEBASE-RECOVERY.txt")]
+            extras = [d for d in (decomp_dir, bt_dir, sm_dir, cb_dir)
+                      if d and os.path.isdir(d)]
             n_src = re_extras.source_only_zip(
                 appdir, docs, so_path, extra_dirs=extras)
             log("    %s (%s, %d files)" % (os.path.basename(so_path),
