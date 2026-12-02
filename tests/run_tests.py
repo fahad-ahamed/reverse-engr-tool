@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-run_tests.py - Universal RE Toolkit v1.4 verification suite.
+run_tests.py - Universal RE Toolkit v1.5 verification suite.
 
 Builds a REAL V8 code cache from known source (Node vm.Script), then
 measures exactly what survives compilation - plus syntax/semantic
 verification of the beautifier & deobfuscator with `node --check` and
-node runtime comparison, and a source-map round-trip selftest.
+node runtime comparison, a source-map round-trip selftest, and the v1.5
+FULL-CODEBASE RECOVERY end-to-end tests (T6 library, T7 CLI) against a
+synthetic fixture app covering every fidelity class.
 
 Writes tests/TEST-REPORT.md and prints a verdict. Every claimed number
 comes from an executed check - no hand-written numbers.
@@ -28,6 +30,7 @@ import js_reformatter as R          # noqa: E402
 import source_map_recovery as S     # noqa: E402
 import jsc_deep_analyzer as D       # noqa: E402
 import jsc_decompiler as J          # noqa: E402
+import codebase_recovery as C       # noqa: E402
 
 try:
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -36,6 +39,7 @@ except Exception:
 
 ARCHER_APP = ("/home/z/my-project/work/RE-OUTPUT/"
               "Archer.AI.Setup.2.2.0/app/resources/app.asar-extracted")
+FIXTURE_APP = os.path.join(HERE, "fixture_app")
 
 results = []          # (tid, name, ok, lines)
 T = lambda tid, name, ok, lines: results.append((tid, name, bool(ok), lines))
@@ -59,7 +63,14 @@ def t0_setup():
     T("T0b", "ground-truth .jsc built (vm.Script.createCachedData, --no-lazy)",
       rc == 0,
       ["exit=%d" % rc, out.strip()])
-    return rc == 0
+    if rc != 0:
+        return False
+    rc2, out2 = sh(["node", "--no-lazy", os.path.join(HERE, "make_fixture_app.js")],
+                   cwd=HERE)
+    T("T0c", "fixture app built (readable + minified + .jsc + binary + vendor)",
+      rc2 == 0 and os.path.isdir(FIXTURE_APP),
+      ["exit=%d" % rc2, out2.strip()])
+    return rc2 == 0
 
 
 # ------------------------------------------------- T1: .jsc recovery matrix
@@ -257,6 +268,179 @@ def t5_real_tree():
     T("T5", "real-tree scan (Archer app, no false positives)", ok, lines)
 
 
+# ------------------------- T6: FULL-CODEBASE RECOVERY end-to-end (library)
+def t6_codebase_recovery():
+    exp = json.load(open(os.path.join(HERE, "fixture_expected.json"),
+                         encoding="utf-8"))
+    out_cb = os.path.join(HERE, "out", "codebase")
+    shutil.rmtree(out_cb, ignore_errors=True)
+    lines, stats = C.recover_codebase(FIXTURE_APP, out_cb, workers=1)
+    L = ["recovered tree: %s" % out_cb,
+         "classes: %s" % stats["counts"]]
+    checks = []
+
+    # 1) ORIGINAL files must be byte-exact copies (sha256 in == out)
+    n_exact = 0
+    for rel in exp["originals"]:
+        src = os.path.join(FIXTURE_APP, rel)
+        dst = os.path.join(out_cb, rel)
+        same = (os.path.isfile(dst) and
+                C.sha256_file(src) == C.sha256_file(dst))
+        n_exact += same
+        L.append("  ORIGINAL %-18s sha256 %s"
+                 % (rel, "EXACT" if same else "MISMATCH"))
+    checks.append(("originals byte-exact (sha256)",
+                   n_exact == len(exp["originals"])))
+
+    # 2) minified bundle -> BEAUTIFIED: syntax + semantics + markers
+    bsrc = os.path.join(FIXTURE_APP, exp["bundle"]["src"])
+    bdst = os.path.join(out_cb, exp["bundle"]["beautified"])
+    b_txt = ""
+    if os.path.isfile(bdst):
+        b_txt = open(bdst, encoding="utf-8", errors="replace").read()
+        ok_syn, err = R.node_check(bdst)
+    else:
+        ok_syn, err = False, "beautified file missing"
+    rc_o, out_o = R.node_run(bsrc)
+    rc_b, out_b = R.node_run(bdst) if os.path.isfile(bdst) else (1, b"")
+    sem = out_o == out_b == exp["bundle"]["runtime_stdout"].encode()
+    L.append("  BEAUTIFIED bundle: node --check %s | stdout orig=%r "
+             "beaut=%r -> %s"
+             % ("PASS" if ok_syn else "FAIL: " + err[:150],
+                out_o.decode().strip(), out_b.decode().strip(),
+                "MATCH" if sem else "DIFF"))
+    checks.append(("bundle beautified syntax+semantics+markers",
+                   ok_syn and sem and
+                   all(s in b_txt for s in exp["bundle"]["must_contain"]) and
+                   all(s not in b_txt
+                       for s in exp["bundle"]["must_be_absent"])))
+
+    # 3) engine .jsc -> PSEUDO_JSC with recovered facts
+    engine_jsc = os.path.join(FIXTURE_APP, exp["engine"]["jsc"])
+    meta = D.analyze_bytes(open(engine_jsc, "rb").read(), "engine.jsc")
+    len_ok = (meta is not None and
+              meta["source_length"] == exp["engine"]["source_length"])
+    pseudo_txt, n_pseudo = "", 0
+    for dp, _dns, fns in os.walk(out_cb):
+        if "_RECOVERY" in dp.split(os.sep) or "_from-source-maps" in dp.split(os.sep):
+            continue
+        for fn in fns:
+            try:
+                t = open(os.path.join(dp, fn), encoding="utf-8",
+                         errors="replace").read()
+            except OSError:
+                continue
+            if "engine_string_Zeta_8821" in t:
+                n_pseudo += 1
+                pseudo_txt += t
+    names_hit = sum(1 for s in exp["engine"]["pseudo_must_contain"]
+                    if s in pseudo_txt)
+    L.append("  PSEUDO_JSC: src_len cache=%s expected=%s -> %s | %d output "
+             "file(s) | names/strings %d/%d present"
+             % (meta["source_length"] if meta else "?",
+                exp["engine"]["source_length"],
+                "EXACT" if len_ok else "MISMATCH", n_pseudo, names_hit,
+                len(exp["engine"]["pseudo_must_contain"])))
+    checks.append(("engine .jsc pseudo-source (len+names+strings)",
+                   len_ok and n_pseudo >= 1 and
+                   names_hit == len(exp["engine"]["pseudo_must_contain"])))
+
+    # 4) markers that physics strips must NEVER leak into any output
+    leak = []
+    for dp, _dns, fns in os.walk(out_cb):
+        if "_RECOVERY" in dp.split(os.sep):
+            continue
+        for fn in fns:
+            try:
+                t = open(os.path.join(dp, fn), encoding="utf-8",
+                         errors="replace").read()
+            except OSError:
+                continue
+            for s in (exp["engine"]["must_be_absent"] +
+                      exp["bundle"]["must_be_absent"] +
+                      exp["vendor_must_be_absent"]):
+                if s in t:
+                    leak.append("%s: %s" % (os.path.relpath(
+                        os.path.join(dp, fn), out_cb), s))
+    L.append("  stripped-marker leak check: %s"
+             % ("NONE leaked" if not leak else leak[:5]))
+    checks.append(("stripped comments / vendor never leak", not leak))
+
+    # 5) vendor excluded, binary skipped (counted, never guessed)
+    vendor_dirs = [dp for dp, _d, _f in os.walk(out_cb)
+                   if "node_modules" in dp.split(os.sep)]
+    addon_gone = not os.path.exists(os.path.join(out_cb, "native",
+                                                 "addon.node"))
+    man = json.load(open(os.path.join(out_cb, "_RECOVERY", "MANIFEST.json"),
+                         encoding="utf-8"))
+    bin_entry = [e for e in man["files"]
+                 if e["path"] == "native/addon.node"]
+    bin_ok = (addon_gone and bool(bin_entry) and
+              bin_entry[0]["class"] == "BINARY_SKIPPED")
+    L.append("  vendor dirs in tree: %d | addon.node copied: %s | "
+             "manifest class: %s"
+             % (len(vendor_dirs), "NO" if addon_gone else "YES",
+                bin_entry[0]["class"] if bin_entry else "MISSING"))
+    checks.append(("vendor excluded + binary skipped", bin_ok and not vendor_dirs))
+
+    # 6) manifest + matrix self-consistency (every claim re-verified)
+    bad = [e["path"] for e in man["files"] if e["class"] == "ORIGINAL" and
+           (not os.path.isfile(os.path.join(out_cb, e["path"])) or
+            e["sha256_out"] != C.sha256_file(
+                os.path.join(out_cb, e["path"])))]
+    cnt = {}
+    for e in man["files"]:
+        cnt[e["class"]] = cnt.get(e["class"], 0) + 1
+    matrix = open(os.path.join(out_cb, "_RECOVERY", "RECOVERY-MATRIX.md"),
+                  encoding="utf-8").read()
+    m_ok = (not bad and cnt == stats["counts"] and
+            stats.get("manifest_consistent") and
+            "FULL-CODEBASE RECOVERY MATRIX" in matrix and
+            all(cls in matrix for cls, _doc in C.CLASS_DOC))
+    L.append("  manifest ORIGINAL sha256 mismatches: %d | "
+             "counts==manifest files: %s | matrix present: %s"
+             % (len(bad), cnt == stats["counts"],
+                "FULL-CODEBASE RECOVERY MATRIX" in matrix))
+    checks.append(("manifest + matrix self-consistent", m_ok))
+
+    # 7) app identity recovered from package.json
+    pkg = [p for p in stats["packages"] if p["name"] == "fixture-app"]
+    ident_ok = bool(pkg) and pkg[0]["version"] == "3.1.4" and \
+        pkg[0]["main"] == "main.js"
+    L.append("  app identity: %s" % (pkg[0] if pkg else "NOT FOUND"))
+    checks.append(("package.json identity parsed", ident_ok))
+
+    ok = all(c for _n, c in checks)
+    T("T6", "FULL-CODEBASE RECOVERY end-to-end (fixture app)", ok, lines + L)
+
+
+# ------------------------------ T7: --recover-codebase CLI end-to-end
+def t7_codebase_cli():
+    exp = json.load(open(os.path.join(HERE, "fixture_expected.json"),
+                         encoding="utf-8"))
+    out_cli = os.path.join(HERE, "out", "cli")
+    shutil.rmtree(out_cli, ignore_errors=True)
+    rc, out = sh([sys.executable, os.path.join(REPO, "re_toolkit.py"),
+                  "--recover-codebase", FIXTURE_APP, "--outdir", out_cli],
+                 cwd=REPO, timeout=300)
+    L = ["exit=%d" % rc] + ["    " + ln for ln in out.strip().splitlines()[-6:]]
+    cb = os.path.join(out_cli, "CODEBASE-RECOVERED")
+    ok = rc == 0 and os.path.isdir(cb)
+    man_path = os.path.join(cb, "_RECOVERY", "MANIFEST.json")
+    ok = ok and os.path.isfile(man_path)
+    if ok:
+        for rel in ("package.json", "lib/util.js"):
+            p = os.path.join(cb, rel)
+            ok = ok and os.path.isfile(p) and \
+                C.sha256_file(p) == C.sha256_file(os.path.join(FIXTURE_APP, rel))
+        ok = ok and os.path.isfile(os.path.join(cb, exp["bundle"]["beautified"]))
+        ok = ok and "VENDOR_MARKER_1177" not in open(man_path,
+                                                     encoding="utf-8").read()
+    L.append("  byte-exact spot checks + beautified bundle + vendor absent: "
+             "%s" % ("PASS" if ok else "FAIL"))
+    T("T7", "--recover-codebase CLI end-to-end (v1.5)", ok, L)
+
+
 def main():
     if not t0_setup():
         print("setup failed"); sys.exit(2)
@@ -265,10 +449,12 @@ def main():
     t3_deobfuscate()
     t4_source_map()
     t5_real_tree()
+    t6_codebase_recovery()
+    t7_codebase_cli()
 
     n_pass = sum(1 for _, _, ok, _ in results if ok)
     all_ok = n_pass == len(results)
-    rep = ["# TEST REPORT - Universal RE Toolkit v1.4 verification suite", "",
+    rep = ["# TEST REPORT - Universal RE Toolkit v1.5 verification suite", "",
            "All numbers below come from executed checks (ground-truth cache,",
            "node --check, node runtime compare, byte-exact round trips).", ""]
     rep += ["| Test | Result |", "|---|---|"]

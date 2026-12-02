@@ -1,0 +1,48 @@
+{
+ "originals": [
+  "package.json",
+  "main.js",
+  "lib/util.js",
+  "assets/logo.svg",
+  "README.md"
+ ],
+ "binary_skipped": [
+  "native/addon.node"
+ ],
+ "vendor_must_be_absent": [
+  "node_modules",
+  "VENDOR_MARKER_1177"
+ ],
+ "bundle": {
+  "src": "dist/bundle.min.js",
+  "beautified": "dist/bundle.min.js.beautified.js",
+  "must_contain": [
+   "bundleGreet_recoverMe",
+   "bundleArrow_recoverMe",
+   "BUNDLE_STR_Q5",
+   "BUNDLE_OUT_777",
+   "bundlePadF7_recoverMe",
+   "BUNDLE_PAD_STR_7"
+  ],
+  "must_be_absent": [
+   "BUNDLE_COMMENT_2250"
+  ],
+  "runtime_stdout": "BUNDLE_OUT_777 BUNDLE_STR_Q516\n"
+ },
+ "engine": {
+  "jsc": "engine/engine.jsc",
+  "pseudo_must_contain": [
+   "engine_string_Zeta_8821",
+   "engine_inner_Eta_4432",
+   "engineFunction_recoverMe",
+   "engineClosure_recoverMe",
+   "engineLocalCapturedN2",
+   "capturedArgM8"
+  ],
+  "must_be_absent": [
+   "ENGINE_COMMENT_3390"
+  ],
+  "source_length": 419,
+  "runtime_stdout": "ENGINE_EXEC_OK_6622\n"
+ }
+}
