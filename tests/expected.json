@@ -1,0 +1,41 @@
+{
+ "source_length": 846,
+ "cache_bytes": 1616,
+ "required_strings": [
+  "STRING_LITERAL_ALPHA_7391",
+  "https://api.example.invalid/v1/recover-probe",
+  "PROBE_ENV_VAR_9911",
+  "inner_string_Omega_5150",
+  "EXEC_MARKER_OK_2048"
+ ],
+ "expected_functions": [
+  "outerFunction_recoverMe",
+  "innerFunction_recoverMe",
+  "anonArrow_recoverMe"
+ ],
+ "captured_names_present": [
+  "uniqueLocalQ7",
+  "uniqueParamX1"
+ ],
+ "must_be_absent": [
+  "uniqueParamY2",
+  "arrowParamZ3",
+  "BLOCK_COMMENT_MARK_4410",
+  "GROUND TRUTH SOURCE"
+ ],
+ "spans_expected": {
+  "outerFunction_recoverMe": [
+   308,
+   764
+  ],
+  "innerFunction_recoverMe": [
+   555,
+   634
+  ],
+  "anonArrow_recoverMe": [
+   665,
+   699
+  ]
+ },
+ "runtime_stdout": "EXEC_MARKER_OK_2048\n"
+}
