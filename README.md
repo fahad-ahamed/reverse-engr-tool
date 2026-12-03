@@ -1,4 +1,4 @@
-# Universal RE Toolkit v1.5 — Linux Edition
+# Universal RE Toolkit v1.6 — Linux Edition
 
 Linux-first packaging of Universal RE Toolkit. The original extraction pipeline and core analysis stages are preserved; Linux launch/dependency handling and split-archive instructions have been added. The Windows launcher and bundled Windows 7-Zip files are retained for Windows users.
 
@@ -328,6 +328,28 @@ Universal RE Toolkit v1.4 — Linux Edition
 
 ---
 
+
+## v1.6 Upgrade (2026-12-02) — BYTECODE-LEVEL RECOVERY (V8 13.0) + native-load proof
+
+v1.5-এর ceiling ছিল: `.jsc` (bytenode/V8 code cache) থেকে শুধু structural metadata (strings, names, spans, src_len)। v1.6-তে **প্রতিটা ফাংশনের V8 bytecode পর্যন্ত** recovery এসেছে — Archer AI 2.2.0 (Electron 33.4.11 / V8 13.0.245.25) টার্গেট করে:
+
+### নতুন মডিউল
+- `jsc_bytecode_extract.py` — graph-free validated extractor: `BytecodeArray` header pattern scan → full opcode decode (204-opcode V8 13.0 table, `data/v13_opcode_table.json`) + header sanity (frame/params/incoming) → **প্রতিটা ফাংশনের bytecode + constant pool + strings**, সব কিছু double-validated। false positive physics: validate_bytecode পুরো length ধরে decode করতে বাধ্য করে।
+- `jsc_recovery_batch.py` — পুরো app tree batch: প্রতি ফাইলে `*.functions.txt` (opcode disassembly + pool + strings) + `summary.json`।
+- `v8_extract_tables.py` — V8 source (bytecodes.h/bytecode-operands.h) থেকে opcode table generator।
+- `tools/native_load_check.js` — **native-load proof**: Archer-এর নিজের Electron-এর মতো V8-তে (ELECTRON_RUN_AS_NODE + bytenode flag sequence `--no-lazy`, `--no-flush-bytecode` + P2 header patch) Windows-compiled cache-ও Linux-এ deserialize হয় — এই sandbox-এ **81/81 LOADED, 0 fail**।
+- `tools/jsc_ground_truth_compile.js` — একই V8 দিয়ে ground-truth `.jsc` compiler (validation-এর জন্য)।
+- `tests/test_v16.py` — **11/11 PASS**: fresh ground-truth round trip (compile → extract → 7/7 ফাংশন + 7/7 SFI link), `add()` = `Ldar/Add/Return`, `jumpTest()` = `LdaSmi 10/TestGreaterThan/JumpIfFalse` semantic match, opcode table integrity।
+
+### Archer AI 2.2.0-তে বাস্তব ফল (local run)
+`jsc_recovery_batch.py` → **81/81 ফাইল OK: 1,270 validated ফাংশন, 113,429 bytes bytecode, 2,301 SFI record, 10,249 string** (উদাহরণ: `main/ipc/system_handlers.jsc` 30 ফাংশন/4,350B, `services/computer_manager.jsc` 24 ফাংশন/2,589B)।
+
+### সৎ fidelity লেভেল (v1.6-এর পরে)
+- ফাংশন control flow, সব opcode, branch target, constant pool, string literal, URL, env name → **RECOVERED (opcode-validated)**
+- ফাংশন সীমানা, nesting, parameter/register count, frame size → **RECOVERED**
+- literal source text, formatting, comment, non-captured local variable name → **NOT IN CACHE (physics)** — V8 code cache-এ source text থাকেই না; decompiled pseudo-source এখন bytecode-ভিত্তিক (v1.5-এর string-guess থেকে অনেক ওপরে), কিন্তু 1:1 source text নয়।
+
+---
 ## v1.5 Upgrade (2026-12-02) — FULL-CODEBASE RECOVERY (STAGE 6.10) + 10/10 verified test suite
 
 এই ভার্সনের মূল feature: **মূল codebase recovery** — extracted app tree (বা `.asar`) থেকে পুরো app-এর নিজের কোড একটা unified, browsable tree-তে জড়ো করা: `CODEBASE-RECOVERED/`। প্রতিটা ফাইল তার "সেরা সম্ভব recovery পথে" যায় এবং প্রতিটার সৎ fidelity class রেকর্ড হয়:
@@ -367,4 +389,4 @@ Full installer pipeline-এও STAGE 6.10 auto-run হয় এবং `CODEBASE
 
 ---
 
-Universal RE Toolkit v1.5 — Linux Edition
+Universal RE Toolkit v1.6 — Linux Edition

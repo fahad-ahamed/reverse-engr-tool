@@ -2,14 +2,15 @@
 # -*- coding: utf-8 -*-
 """
 ============================================================================
- Universal RE Toolkit v1.5  (by Fahad x Jarvis)
+ Universal RE Toolkit v1.6  (by Fahad x Jarvis)
  Reverse-engineer Electron / NSIS / generic installers into a full,
  readable source package - the same proven pipeline that fully extracted
  Stonic AI 3.1.8 (44,653 files, SHA-256 verified 100%)
  and Archer AI 2.2.0 (24,201 files, 387 MB asar, 16s).
 ============================================================================
 
-v1.5 upgrades (new):
+v1.6 upgrades (new): BYTECODE-LEVEL RECOVERY (V8 13.0) + native-load proof — see README v1.6 section.
+(v1.5 upgrades: FULL-CODEBASE RECOVERY STAGE 6.10 + test suite)
   STAGE 6.10 FULL-CODEBASE RECOVERY - codebase_recovery.py assembles ONE
              coherent recovered-codebase tree (CODEBASE-RECOVERED/): every
              app-owned file routed through its best path - readable files
