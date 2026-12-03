@@ -1,0 +1,3541 @@
+{
+ "names": [
+  "Wide",
+  "ExtraWide",
+  "DebugBreakWide",
+  "DebugBreakExtraWide",
+  "DebugBreak0",
+  "DebugBreak1",
+  "DebugBreak2",
+  "DebugBreak3",
+  "DebugBreak4",
+  "DebugBreak5",
+  "DebugBreak6",
+  "Ldar",
+  "LdaZero",
+  "LdaSmi",
+  "LdaUndefined",
+  "LdaNull",
+  "LdaTheHole",
+  "LdaTrue",
+  "LdaFalse",
+  "LdaConstant",
+  "LdaContextSlot",
+  "LdaImmutableContextSlot",
+  "LdaCurrentContextSlot",
+  "LdaImmutableCurrentContextSlot",
+  "Star",
+  "Mov",
+  "PushContext",
+  "PopContext",
+  "TestReferenceEqual",
+  "TestUndetectable",
+  "TestNull",
+  "TestUndefined",
+  "TestTypeOf",
+  "LdaGlobal",
+  "LdaGlobalInsideTypeof",
+  "StaGlobal",
+  "StaContextSlot",
+  "StaCurrentContextSlot",
+  "StaScriptContextSlot",
+  "StaCurrentScriptContextSlot",
+  "LdaLookupSlot",
+  "LdaLookupContextSlot",
+  "LdaLookupGlobalSlot",
+  "LdaLookupSlotInsideTypeof",
+  "LdaLookupContextSlotInsideTypeof",
+  "LdaLookupGlobalSlotInsideTypeof",
+  "StaLookupSlot",
+  "GetNamedProperty",
+  "GetNamedPropertyFromSuper",
+  "GetKeyedProperty",
+  "GetEnumeratedKeyedProperty",
+  "LdaModuleVariable",
+  "StaModuleVariable",
+  "SetNamedProperty",
+  "DefineNamedOwnProperty",
+  "SetKeyedProperty",
+  "DefineKeyedOwnProperty",
+  "StaInArrayLiteral",
+  "DefineKeyedOwnPropertyInLiteral",
+  "Add",
+  "Sub",
+  "Mul",
+  "Div",
+  "Mod",
+  "Exp",
+  "BitwiseOr",
+  "BitwiseXor",
+  "BitwiseAnd",
+  "ShiftLeft",
+  "ShiftRight",
+  "ShiftRightLogical",
+  "AddSmi",
+  "SubSmi",
+  "MulSmi",
+  "DivSmi",
+  "ModSmi",
+  "ExpSmi",
+  "BitwiseOrSmi",
+  "BitwiseXorSmi",
+  "BitwiseAndSmi",
+  "ShiftLeftSmi",
+  "ShiftRightSmi",
+  "ShiftRightLogicalSmi",
+  "Inc",
+  "Dec",
+  "Negate",
+  "BitwiseNot",
+  "ToBooleanLogicalNot",
+  "LogicalNot",
+  "TypeOf",
+  "DeletePropertyStrict",
+  "DeletePropertySloppy",
+  "GetSuperConstructor",
+  "FindNonDefaultConstructorOrConstruct",
+  "CallAnyReceiver",
+  "CallProperty",
+  "CallProperty0",
+  "CallProperty1",
+  "CallProperty2",
+  "CallUndefinedReceiver",
+  "CallUndefinedReceiver0",
+  "CallUndefinedReceiver1",
+  "CallUndefinedReceiver2",
+  "CallWithSpread",
+  "CallRuntime",
+  "CallRuntimeForPair",
+  "CallJSRuntime",
+  "InvokeIntrinsic",
+  "Construct",
+  "ConstructWithSpread",
+  "ConstructForwardAllArgs",
+  "TestEqual",
+  "TestEqualStrict",
+  "TestLessThan",
+  "TestGreaterThan",
+  "TestLessThanOrEqual",
+  "TestGreaterThanOrEqual",
+  "TestInstanceOf",
+  "TestIn",
+  "ToName",
+  "ToNumber",
+  "ToNumeric",
+  "ToObject",
+  "ToString",
+  "ToBoolean",
+  "CreateRegExpLiteral",
+  "CreateArrayLiteral",
+  "CreateArrayFromIterable",
+  "CreateEmptyArrayLiteral",
+  "CreateObjectLiteral",
+  "CreateEmptyObjectLiteral",
+  "CloneObject",
+  "GetTemplateObject",
+  "CreateClosure",
+  "CreateBlockContext",
+  "CreateCatchContext",
+  "CreateFunctionContext",
+  "CreateEvalContext",
+  "CreateWithContext",
+  "CreateMappedArguments",
+  "CreateUnmappedArguments",
+  "CreateRestParameter",
+  "JumpLoop",
+  "Jump",
+  "JumpConstant",
+  "JumpIfNullConstant",
+  "JumpIfNotNullConstant",
+  "JumpIfUndefinedConstant",
+  "JumpIfNotUndefinedConstant",
+  "JumpIfUndefinedOrNullConstant",
+  "JumpIfTrueConstant",
+  "JumpIfFalseConstant",
+  "JumpIfJSReceiverConstant",
+  "JumpIfForInDoneConstant",
+  "JumpIfToBooleanTrueConstant",
+  "JumpIfToBooleanFalseConstant",
+  "JumpIfToBooleanTrue",
+  "JumpIfToBooleanFalse",
+  "JumpIfTrue",
+  "JumpIfFalse",
+  "JumpIfNull",
+  "JumpIfNotNull",
+  "JumpIfUndefined",
+  "JumpIfNotUndefined",
+  "JumpIfUndefinedOrNull",
+  "JumpIfJSReceiver",
+  "JumpIfForInDone",
+  "SwitchOnSmiNoFeedback",
+  "ForInEnumerate",
+  "ForInPrepare",
+  "ForInNext",
+  "ForInStep",
+  "SetPendingMessage",
+  "Throw",
+  "ReThrow",
+  "Return",
+  "ThrowReferenceErrorIfHole",
+  "ThrowSuperNotCalledIfHole",
+  "ThrowSuperAlreadyCalledIfNotHole",
+  "ThrowIfNotSuperConstructor",
+  "SwitchOnGeneratorState",
+  "SuspendGenerator",
+  "ResumeGenerator",
+  "GetIterator",
+  "Debugger",
+  "IncBlockCounter",
+  "Abort",
+  "Star15",
+  "Star14",
+  "Star13",
+  "Star12",
+  "Star11",
+  "Star10",
+  "Star9",
+  "Star8",
+  "Star7",
+  "Star6",
+  "Star5",
+  "Star4",
+  "Star3",
+  "Star2",
+  "Star1",
+  "Star0",
+  "Illegal"
+ ],
+ "ops": {
+  "Wide": {
+   "n": 0,
+   "operands": [],
+   "jump": false,
+   "returns": false
+  },
+  "ExtraWide": {
+   "n": 1,
+   "operands": [],
+   "jump": false,
+   "returns": false
+  },
+  "DebugBreakWide": {
+   "n": 2,
+   "operands": [],
+   "jump": false,
+   "returns": false
+  },
+  "DebugBreakExtraWide": {
+   "n": 3,
+   "operands": [],
+   "jump": false,
+   "returns": false
+  },
+  "DebugBreak0": {
+   "n": 4,
+   "operands": [],
+   "jump": false,
+   "returns": false
+  },
+  "DebugBreak1": {
+   "n": 5,
+   "operands": [
+    {
+     "type": "Reg",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "DebugBreak2": {
+   "n": 6,
+   "operands": [
+    {
+     "type": "Reg",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    },
+    {
+     "type": "Reg",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "DebugBreak3": {
+   "n": 7,
+   "operands": [
+    {
+     "type": "Reg",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    },
+    {
+     "type": "Reg",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    },
+    {
+     "type": "Reg",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "DebugBreak4": {
+   "n": 8,
+   "operands": [
+    {
+     "type": "Reg",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    },
+    {
+     "type": "Reg",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    },
+    {
+     "type": "Reg",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    },
+    {
+     "type": "Reg",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "DebugBreak5": {
+   "n": 9,
+   "operands": [
+    {
+     "type": "RuntimeId",
+     "scalable": false,
+     "signed": false,
+     "base": 2
+    },
+    {
+     "type": "Reg",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    },
+    {
+     "type": "Reg",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "DebugBreak6": {
+   "n": 10,
+   "operands": [
+    {
+     "type": "RuntimeId",
+     "scalable": false,
+     "signed": false,
+     "base": 2
+    },
+    {
+     "type": "Reg",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    },
+    {
+     "type": "Reg",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    },
+    {
+     "type": "Reg",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "Ldar": {
+   "n": 11,
+   "operands": [
+    {
+     "type": "Reg",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "LdaZero": {
+   "n": 12,
+   "operands": [],
+   "jump": false,
+   "returns": false
+  },
+  "LdaSmi": {
+   "n": 13,
+   "operands": [
+    {
+     "type": "Imm",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "LdaUndefined": {
+   "n": 14,
+   "operands": [],
+   "jump": false,
+   "returns": false
+  },
+  "LdaNull": {
+   "n": 15,
+   "operands": [],
+   "jump": false,
+   "returns": false
+  },
+  "LdaTheHole": {
+   "n": 16,
+   "operands": [],
+   "jump": false,
+   "returns": false
+  },
+  "LdaTrue": {
+   "n": 17,
+   "operands": [],
+   "jump": false,
+   "returns": false
+  },
+  "LdaFalse": {
+   "n": 18,
+   "operands": [],
+   "jump": false,
+   "returns": false
+  },
+  "LdaConstant": {
+   "n": 19,
+   "operands": [
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "LdaContextSlot": {
+   "n": 20,
+   "operands": [
+    {
+     "type": "Reg",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    },
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    },
+    {
+     "type": "UImm",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "LdaImmutableContextSlot": {
+   "n": 21,
+   "operands": [
+    {
+     "type": "Reg",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    },
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    },
+    {
+     "type": "UImm",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "LdaCurrentContextSlot": {
+   "n": 22,
+   "operands": [
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "LdaImmutableCurrentContextSlot": {
+   "n": 23,
+   "operands": [
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "Star": {
+   "n": 24,
+   "operands": [
+    {
+     "type": "RegOut",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "Mov": {
+   "n": 25,
+   "operands": [
+    {
+     "type": "Reg",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    },
+    {
+     "type": "RegOut",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "PushContext": {
+   "n": 26,
+   "operands": [
+    {
+     "type": "RegOut",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "PopContext": {
+   "n": 27,
+   "operands": [
+    {
+     "type": "Reg",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "TestReferenceEqual": {
+   "n": 28,
+   "operands": [
+    {
+     "type": "Reg",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "TestUndetectable": {
+   "n": 29,
+   "operands": [],
+   "jump": false,
+   "returns": false
+  },
+  "TestNull": {
+   "n": 30,
+   "operands": [],
+   "jump": false,
+   "returns": false
+  },
+  "TestUndefined": {
+   "n": 31,
+   "operands": [],
+   "jump": false,
+   "returns": false
+  },
+  "TestTypeOf": {
+   "n": 32,
+   "operands": [
+    {
+     "type": "Flag8",
+     "scalable": false,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "LdaGlobal": {
+   "n": 33,
+   "operands": [
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    },
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "LdaGlobalInsideTypeof": {
+   "n": 34,
+   "operands": [
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    },
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "StaGlobal": {
+   "n": 35,
+   "operands": [
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    },
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "StaContextSlot": {
+   "n": 36,
+   "operands": [
+    {
+     "type": "Reg",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    },
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    },
+    {
+     "type": "UImm",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "StaCurrentContextSlot": {
+   "n": 37,
+   "operands": [
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "StaScriptContextSlot": {
+   "n": 38,
+   "operands": [
+    {
+     "type": "Reg",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    },
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    },
+    {
+     "type": "UImm",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "StaCurrentScriptContextSlot": {
+   "n": 39,
+   "operands": [
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "LdaLookupSlot": {
+   "n": 40,
+   "operands": [
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "LdaLookupContextSlot": {
+   "n": 41,
+   "operands": [
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    },
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    },
+    {
+     "type": "UImm",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "LdaLookupGlobalSlot": {
+   "n": 42,
+   "operands": [
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    },
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    },
+    {
+     "type": "UImm",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "LdaLookupSlotInsideTypeof": {
+   "n": 43,
+   "operands": [
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "LdaLookupContextSlotInsideTypeof": {
+   "n": 44,
+   "operands": [
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    },
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    },
+    {
+     "type": "UImm",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "LdaLookupGlobalSlotInsideTypeof": {
+   "n": 45,
+   "operands": [
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    },
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    },
+    {
+     "type": "UImm",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "StaLookupSlot": {
+   "n": 46,
+   "operands": [
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    },
+    {
+     "type": "Flag8",
+     "scalable": false,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "GetNamedProperty": {
+   "n": 47,
+   "operands": [
+    {
+     "type": "Reg",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    },
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    },
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "GetNamedPropertyFromSuper": {
+   "n": 48,
+   "operands": [
+    {
+     "type": "Reg",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    },
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    },
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "GetKeyedProperty": {
+   "n": 49,
+   "operands": [
+    {
+     "type": "Reg",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    },
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "GetEnumeratedKeyedProperty": {
+   "n": 50,
+   "operands": [
+    {
+     "type": "Reg",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    },
+    {
+     "type": "Reg",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    },
+    {
+     "type": "Reg",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    },
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "LdaModuleVariable": {
+   "n": 51,
+   "operands": [
+    {
+     "type": "Imm",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    },
+    {
+     "type": "UImm",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "StaModuleVariable": {
+   "n": 52,
+   "operands": [
+    {
+     "type": "Imm",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    },
+    {
+     "type": "UImm",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "SetNamedProperty": {
+   "n": 53,
+   "operands": [
+    {
+     "type": "Reg",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    },
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    },
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "DefineNamedOwnProperty": {
+   "n": 54,
+   "operands": [
+    {
+     "type": "Reg",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    },
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    },
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "SetKeyedProperty": {
+   "n": 55,
+   "operands": [
+    {
+     "type": "Reg",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    },
+    {
+     "type": "Reg",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    },
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "DefineKeyedOwnProperty": {
+   "n": 56,
+   "operands": [
+    {
+     "type": "Reg",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    },
+    {
+     "type": "Reg",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    },
+    {
+     "type": "Flag8",
+     "scalable": false,
+     "signed": false,
+     "base": 1
+    },
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "StaInArrayLiteral": {
+   "n": 57,
+   "operands": [
+    {
+     "type": "Reg",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    },
+    {
+     "type": "Reg",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    },
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "DefineKeyedOwnPropertyInLiteral": {
+   "n": 58,
+   "operands": [
+    {
+     "type": "Reg",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    },
+    {
+     "type": "Reg",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    },
+    {
+     "type": "Flag8",
+     "scalable": false,
+     "signed": false,
+     "base": 1
+    },
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "Add": {
+   "n": 59,
+   "operands": [
+    {
+     "type": "Reg",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    },
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "Sub": {
+   "n": 60,
+   "operands": [
+    {
+     "type": "Reg",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    },
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "Mul": {
+   "n": 61,
+   "operands": [
+    {
+     "type": "Reg",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    },
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "Div": {
+   "n": 62,
+   "operands": [
+    {
+     "type": "Reg",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    },
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "Mod": {
+   "n": 63,
+   "operands": [
+    {
+     "type": "Reg",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    },
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "Exp": {
+   "n": 64,
+   "operands": [
+    {
+     "type": "Reg",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    },
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "BitwiseOr": {
+   "n": 65,
+   "operands": [
+    {
+     "type": "Reg",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    },
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "BitwiseXor": {
+   "n": 66,
+   "operands": [
+    {
+     "type": "Reg",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    },
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "BitwiseAnd": {
+   "n": 67,
+   "operands": [
+    {
+     "type": "Reg",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    },
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "ShiftLeft": {
+   "n": 68,
+   "operands": [
+    {
+     "type": "Reg",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    },
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "ShiftRight": {
+   "n": 69,
+   "operands": [
+    {
+     "type": "Reg",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    },
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "ShiftRightLogical": {
+   "n": 70,
+   "operands": [
+    {
+     "type": "Reg",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    },
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "AddSmi": {
+   "n": 71,
+   "operands": [
+    {
+     "type": "Imm",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    },
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "SubSmi": {
+   "n": 72,
+   "operands": [
+    {
+     "type": "Imm",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    },
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "MulSmi": {
+   "n": 73,
+   "operands": [
+    {
+     "type": "Imm",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    },
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "DivSmi": {
+   "n": 74,
+   "operands": [
+    {
+     "type": "Imm",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    },
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "ModSmi": {
+   "n": 75,
+   "operands": [
+    {
+     "type": "Imm",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    },
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "ExpSmi": {
+   "n": 76,
+   "operands": [
+    {
+     "type": "Imm",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    },
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "BitwiseOrSmi": {
+   "n": 77,
+   "operands": [
+    {
+     "type": "Imm",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    },
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "BitwiseXorSmi": {
+   "n": 78,
+   "operands": [
+    {
+     "type": "Imm",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    },
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "BitwiseAndSmi": {
+   "n": 79,
+   "operands": [
+    {
+     "type": "Imm",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    },
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "ShiftLeftSmi": {
+   "n": 80,
+   "operands": [
+    {
+     "type": "Imm",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    },
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "ShiftRightSmi": {
+   "n": 81,
+   "operands": [
+    {
+     "type": "Imm",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    },
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "ShiftRightLogicalSmi": {
+   "n": 82,
+   "operands": [
+    {
+     "type": "Imm",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    },
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "Inc": {
+   "n": 83,
+   "operands": [
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "Dec": {
+   "n": 84,
+   "operands": [
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "Negate": {
+   "n": 85,
+   "operands": [
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "BitwiseNot": {
+   "n": 86,
+   "operands": [
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "ToBooleanLogicalNot": {
+   "n": 87,
+   "operands": [],
+   "jump": false,
+   "returns": false
+  },
+  "LogicalNot": {
+   "n": 88,
+   "operands": [],
+   "jump": false,
+   "returns": false
+  },
+  "TypeOf": {
+   "n": 89,
+   "operands": [
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "DeletePropertyStrict": {
+   "n": 90,
+   "operands": [
+    {
+     "type": "Reg",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "DeletePropertySloppy": {
+   "n": 91,
+   "operands": [
+    {
+     "type": "Reg",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "GetSuperConstructor": {
+   "n": 92,
+   "operands": [
+    {
+     "type": "RegOut",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "FindNonDefaultConstructorOrConstruct": {
+   "n": 93,
+   "operands": [
+    {
+     "type": "Reg",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    },
+    {
+     "type": "Reg",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    },
+    {
+     "type": "RegOutPair",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "CallAnyReceiver": {
+   "n": 94,
+   "operands": [
+    {
+     "type": "Reg",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    },
+    {
+     "type": "RegList",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    },
+    {
+     "type": "RegCount",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    },
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "CallProperty": {
+   "n": 95,
+   "operands": [
+    {
+     "type": "Reg",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    },
+    {
+     "type": "RegList",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    },
+    {
+     "type": "RegCount",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    },
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "CallProperty0": {
+   "n": 96,
+   "operands": [
+    {
+     "type": "Reg",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    },
+    {
+     "type": "Reg",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    },
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "CallProperty1": {
+   "n": 97,
+   "operands": [
+    {
+     "type": "Reg",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    },
+    {
+     "type": "Reg",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    },
+    {
+     "type": "Reg",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    },
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "CallProperty2": {
+   "n": 98,
+   "operands": [
+    {
+     "type": "Reg",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    },
+    {
+     "type": "Reg",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    },
+    {
+     "type": "Reg",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    },
+    {
+     "type": "Reg",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    },
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "CallUndefinedReceiver": {
+   "n": 99,
+   "operands": [
+    {
+     "type": "Reg",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    },
+    {
+     "type": "RegList",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    },
+    {
+     "type": "RegCount",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    },
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "CallUndefinedReceiver0": {
+   "n": 100,
+   "operands": [
+    {
+     "type": "Reg",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    },
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "CallUndefinedReceiver1": {
+   "n": 101,
+   "operands": [
+    {
+     "type": "Reg",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    },
+    {
+     "type": "Reg",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    },
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "CallUndefinedReceiver2": {
+   "n": 102,
+   "operands": [
+    {
+     "type": "Reg",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    },
+    {
+     "type": "Reg",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    },
+    {
+     "type": "Reg",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    },
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "CallWithSpread": {
+   "n": 103,
+   "operands": [
+    {
+     "type": "Reg",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    },
+    {
+     "type": "RegList",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    },
+    {
+     "type": "RegCount",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    },
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "CallRuntime": {
+   "n": 104,
+   "operands": [
+    {
+     "type": "RuntimeId",
+     "scalable": false,
+     "signed": false,
+     "base": 2
+    },
+    {
+     "type": "RegList",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    },
+    {
+     "type": "RegCount",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "CallRuntimeForPair": {
+   "n": 105,
+   "operands": [
+    {
+     "type": "RuntimeId",
+     "scalable": false,
+     "signed": false,
+     "base": 2
+    },
+    {
+     "type": "RegList",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    },
+    {
+     "type": "RegCount",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    },
+    {
+     "type": "RegOutPair",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "CallJSRuntime": {
+   "n": 106,
+   "operands": [
+    {
+     "type": "NativeContextIndex",
+     "scalable": false,
+     "signed": false,
+     "base": 1
+    },
+    {
+     "type": "RegList",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    },
+    {
+     "type": "RegCount",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "InvokeIntrinsic": {
+   "n": 107,
+   "operands": [
+    {
+     "type": "IntrinsicId",
+     "scalable": false,
+     "signed": false,
+     "base": 1
+    },
+    {
+     "type": "RegList",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    },
+    {
+     "type": "RegCount",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "Construct": {
+   "n": 108,
+   "operands": [
+    {
+     "type": "Reg",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    },
+    {
+     "type": "RegList",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    },
+    {
+     "type": "RegCount",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    },
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "ConstructWithSpread": {
+   "n": 109,
+   "operands": [
+    {
+     "type": "Reg",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    },
+    {
+     "type": "RegList",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    },
+    {
+     "type": "RegCount",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    },
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "ConstructForwardAllArgs": {
+   "n": 110,
+   "operands": [
+    {
+     "type": "Reg",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    },
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "TestEqual": {
+   "n": 111,
+   "operands": [
+    {
+     "type": "Reg",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    },
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "TestEqualStrict": {
+   "n": 112,
+   "operands": [
+    {
+     "type": "Reg",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    },
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "TestLessThan": {
+   "n": 113,
+   "operands": [
+    {
+     "type": "Reg",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    },
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "TestGreaterThan": {
+   "n": 114,
+   "operands": [
+    {
+     "type": "Reg",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    },
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "TestLessThanOrEqual": {
+   "n": 115,
+   "operands": [
+    {
+     "type": "Reg",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    },
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "TestGreaterThanOrEqual": {
+   "n": 116,
+   "operands": [
+    {
+     "type": "Reg",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    },
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "TestInstanceOf": {
+   "n": 117,
+   "operands": [
+    {
+     "type": "Reg",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    },
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "TestIn": {
+   "n": 118,
+   "operands": [
+    {
+     "type": "Reg",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    },
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "ToName": {
+   "n": 119,
+   "operands": [],
+   "jump": false,
+   "returns": false
+  },
+  "ToNumber": {
+   "n": 120,
+   "operands": [
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "ToNumeric": {
+   "n": 121,
+   "operands": [
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "ToObject": {
+   "n": 122,
+   "operands": [
+    {
+     "type": "RegOut",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "ToString": {
+   "n": 123,
+   "operands": [],
+   "jump": false,
+   "returns": false
+  },
+  "ToBoolean": {
+   "n": 124,
+   "operands": [],
+   "jump": false,
+   "returns": false
+  },
+  "CreateRegExpLiteral": {
+   "n": 125,
+   "operands": [
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    },
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    },
+    {
+     "type": "Flag16",
+     "scalable": false,
+     "signed": false,
+     "base": 2
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "CreateArrayLiteral": {
+   "n": 126,
+   "operands": [
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    },
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    },
+    {
+     "type": "Flag8",
+     "scalable": false,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "CreateArrayFromIterable": {
+   "n": 127,
+   "operands": [],
+   "jump": false,
+   "returns": false
+  },
+  "CreateEmptyArrayLiteral": {
+   "n": 128,
+   "operands": [
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "CreateObjectLiteral": {
+   "n": 129,
+   "operands": [
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    },
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    },
+    {
+     "type": "Flag8",
+     "scalable": false,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "CreateEmptyObjectLiteral": {
+   "n": 130,
+   "operands": [],
+   "jump": false,
+   "returns": false
+  },
+  "CloneObject": {
+   "n": 131,
+   "operands": [
+    {
+     "type": "Reg",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    },
+    {
+     "type": "Flag8",
+     "scalable": false,
+     "signed": false,
+     "base": 1
+    },
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "GetTemplateObject": {
+   "n": 132,
+   "operands": [
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    },
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "CreateClosure": {
+   "n": 133,
+   "operands": [
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    },
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    },
+    {
+     "type": "Flag8",
+     "scalable": false,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "CreateBlockContext": {
+   "n": 134,
+   "operands": [
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "CreateCatchContext": {
+   "n": 135,
+   "operands": [
+    {
+     "type": "Reg",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    },
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "CreateFunctionContext": {
+   "n": 136,
+   "operands": [
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    },
+    {
+     "type": "UImm",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "CreateEvalContext": {
+   "n": 137,
+   "operands": [
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    },
+    {
+     "type": "UImm",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "CreateWithContext": {
+   "n": 138,
+   "operands": [
+    {
+     "type": "Reg",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    },
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "CreateMappedArguments": {
+   "n": 139,
+   "operands": [],
+   "jump": false,
+   "returns": false
+  },
+  "CreateUnmappedArguments": {
+   "n": 140,
+   "operands": [],
+   "jump": false,
+   "returns": false
+  },
+  "CreateRestParameter": {
+   "n": 141,
+   "operands": [],
+   "jump": false,
+   "returns": false
+  },
+  "JumpLoop": {
+   "n": 142,
+   "operands": [
+    {
+     "type": "UImm",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    },
+    {
+     "type": "Imm",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    },
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": true,
+   "returns": false
+  },
+  "Jump": {
+   "n": 143,
+   "operands": [
+    {
+     "type": "UImm",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": true,
+   "returns": false
+  },
+  "JumpConstant": {
+   "n": 144,
+   "operands": [
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": true,
+   "returns": false
+  },
+  "JumpIfNullConstant": {
+   "n": 145,
+   "operands": [
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": true,
+   "returns": false
+  },
+  "JumpIfNotNullConstant": {
+   "n": 146,
+   "operands": [
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": true,
+   "returns": false
+  },
+  "JumpIfUndefinedConstant": {
+   "n": 147,
+   "operands": [
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": true,
+   "returns": false
+  },
+  "JumpIfNotUndefinedConstant": {
+   "n": 148,
+   "operands": [
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": true,
+   "returns": false
+  },
+  "JumpIfUndefinedOrNullConstant": {
+   "n": 149,
+   "operands": [
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": true,
+   "returns": false
+  },
+  "JumpIfTrueConstant": {
+   "n": 150,
+   "operands": [
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": true,
+   "returns": false
+  },
+  "JumpIfFalseConstant": {
+   "n": 151,
+   "operands": [
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": true,
+   "returns": false
+  },
+  "JumpIfJSReceiverConstant": {
+   "n": 152,
+   "operands": [
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": true,
+   "returns": false
+  },
+  "JumpIfForInDoneConstant": {
+   "n": 153,
+   "operands": [
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    },
+    {
+     "type": "Reg",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    },
+    {
+     "type": "Reg",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    }
+   ],
+   "jump": true,
+   "returns": false
+  },
+  "JumpIfToBooleanTrueConstant": {
+   "n": 154,
+   "operands": [
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": true,
+   "returns": false
+  },
+  "JumpIfToBooleanFalseConstant": {
+   "n": 155,
+   "operands": [
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": true,
+   "returns": false
+  },
+  "JumpIfToBooleanTrue": {
+   "n": 156,
+   "operands": [
+    {
+     "type": "UImm",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": true,
+   "returns": false
+  },
+  "JumpIfToBooleanFalse": {
+   "n": 157,
+   "operands": [
+    {
+     "type": "UImm",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": true,
+   "returns": false
+  },
+  "JumpIfTrue": {
+   "n": 158,
+   "operands": [
+    {
+     "type": "UImm",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": true,
+   "returns": false
+  },
+  "JumpIfFalse": {
+   "n": 159,
+   "operands": [
+    {
+     "type": "UImm",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": true,
+   "returns": false
+  },
+  "JumpIfNull": {
+   "n": 160,
+   "operands": [
+    {
+     "type": "UImm",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": true,
+   "returns": false
+  },
+  "JumpIfNotNull": {
+   "n": 161,
+   "operands": [
+    {
+     "type": "UImm",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": true,
+   "returns": false
+  },
+  "JumpIfUndefined": {
+   "n": 162,
+   "operands": [
+    {
+     "type": "UImm",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": true,
+   "returns": false
+  },
+  "JumpIfNotUndefined": {
+   "n": 163,
+   "operands": [
+    {
+     "type": "UImm",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": true,
+   "returns": false
+  },
+  "JumpIfUndefinedOrNull": {
+   "n": 164,
+   "operands": [
+    {
+     "type": "UImm",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": true,
+   "returns": false
+  },
+  "JumpIfJSReceiver": {
+   "n": 165,
+   "operands": [
+    {
+     "type": "UImm",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": true,
+   "returns": false
+  },
+  "JumpIfForInDone": {
+   "n": 166,
+   "operands": [
+    {
+     "type": "UImm",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    },
+    {
+     "type": "Reg",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    },
+    {
+     "type": "Reg",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    }
+   ],
+   "jump": true,
+   "returns": false
+  },
+  "SwitchOnSmiNoFeedback": {
+   "n": 167,
+   "operands": [
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    },
+    {
+     "type": "UImm",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    },
+    {
+     "type": "Imm",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "ForInEnumerate": {
+   "n": 168,
+   "operands": [
+    {
+     "type": "Reg",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "ForInPrepare": {
+   "n": 169,
+   "operands": [
+    {
+     "type": "RegOutTriple",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    },
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "ForInNext": {
+   "n": 170,
+   "operands": [
+    {
+     "type": "Reg",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    },
+    {
+     "type": "Reg",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    },
+    {
+     "type": "RegPair",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    },
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "ForInStep": {
+   "n": 171,
+   "operands": [
+    {
+     "type": "RegInOut",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "SetPendingMessage": {
+   "n": 172,
+   "operands": [],
+   "jump": false,
+   "returns": false
+  },
+  "Throw": {
+   "n": 173,
+   "operands": [],
+   "jump": false,
+   "returns": true
+  },
+  "ReThrow": {
+   "n": 174,
+   "operands": [],
+   "jump": false,
+   "returns": true
+  },
+  "Return": {
+   "n": 175,
+   "operands": [],
+   "jump": false,
+   "returns": true
+  },
+  "ThrowReferenceErrorIfHole": {
+   "n": 176,
+   "operands": [
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "ThrowSuperNotCalledIfHole": {
+   "n": 177,
+   "operands": [],
+   "jump": false,
+   "returns": false
+  },
+  "ThrowSuperAlreadyCalledIfNotHole": {
+   "n": 178,
+   "operands": [],
+   "jump": false,
+   "returns": false
+  },
+  "ThrowIfNotSuperConstructor": {
+   "n": 179,
+   "operands": [
+    {
+     "type": "Reg",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "SwitchOnGeneratorState": {
+   "n": 180,
+   "operands": [
+    {
+     "type": "Reg",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    },
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    },
+    {
+     "type": "UImm",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "SuspendGenerator": {
+   "n": 181,
+   "operands": [
+    {
+     "type": "Reg",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    },
+    {
+     "type": "RegList",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    },
+    {
+     "type": "RegCount",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    },
+    {
+     "type": "UImm",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": true
+  },
+  "ResumeGenerator": {
+   "n": 182,
+   "operands": [
+    {
+     "type": "Reg",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    },
+    {
+     "type": "RegOutList",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    },
+    {
+     "type": "RegCount",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "GetIterator": {
+   "n": 183,
+   "operands": [
+    {
+     "type": "Reg",
+     "scalable": true,
+     "signed": true,
+     "base": 1
+    },
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    },
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "Debugger": {
+   "n": 184,
+   "operands": [],
+   "jump": false,
+   "returns": false
+  },
+  "IncBlockCounter": {
+   "n": 185,
+   "operands": [
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": false
+  },
+  "Abort": {
+   "n": 186,
+   "operands": [
+    {
+     "type": "Idx",
+     "scalable": true,
+     "signed": false,
+     "base": 1
+    }
+   ],
+   "jump": false,
+   "returns": true
+  },
+  "Star15": {
+   "n": 187,
+   "operands": [],
+   "jump": false,
+   "returns": false
+  },
+  "Star14": {
+   "n": 188,
+   "operands": [],
+   "jump": false,
+   "returns": false
+  },
+  "Star13": {
+   "n": 189,
+   "operands": [],
+   "jump": false,
+   "returns": false
+  },
+  "Star12": {
+   "n": 190,
+   "operands": [],
+   "jump": false,
+   "returns": false
+  },
+  "Star11": {
+   "n": 191,
+   "operands": [],
+   "jump": false,
+   "returns": false
+  },
+  "Star10": {
+   "n": 192,
+   "operands": [],
+   "jump": false,
+   "returns": false
+  },
+  "Star9": {
+   "n": 193,
+   "operands": [],
+   "jump": false,
+   "returns": false
+  },
+  "Star8": {
+   "n": 194,
+   "operands": [],
+   "jump": false,
+   "returns": false
+  },
+  "Star7": {
+   "n": 195,
+   "operands": [],
+   "jump": false,
+   "returns": false
+  },
+  "Star6": {
+   "n": 196,
+   "operands": [],
+   "jump": false,
+   "returns": false
+  },
+  "Star5": {
+   "n": 197,
+   "operands": [],
+   "jump": false,
+   "returns": false
+  },
+  "Star4": {
+   "n": 198,
+   "operands": [],
+   "jump": false,
+   "returns": false
+  },
+  "Star3": {
+   "n": 199,
+   "operands": [],
+   "jump": false,
+   "returns": false
+  },
+  "Star2": {
+   "n": 200,
+   "operands": [],
+   "jump": false,
+   "returns": false
+  },
+  "Star1": {
+   "n": 201,
+   "operands": [],
+   "jump": false,
+   "returns": false
+  },
+  "Star0": {
+   "n": 202,
+   "operands": [],
+   "jump": false,
+   "returns": false
+  },
+  "Illegal": {
+   "n": 203,
+   "operands": [],
+   "jump": false,
+   "returns": false
+  }
+ },
+ "count": 204
+}
