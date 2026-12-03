@@ -1,0 +1,7 @@
+original exe : 397443929 bytes  sha256=75c5b8773187fd63d8af133cd8e81947d4e617e5d2c2ed1c9e558022723b6d8a
+rebuilt  exe : 433220732 bytes  sha256=95381e864c74c80164408e6050545205a9aaf1385a6b72aded9138519216afba
+extracting rebuilt exe with 7zz ...
+  7zz exit=0
+payload files: rebuilt-extraction=24062, original-tree=24062 (excluded NSIS meta entries: 0)
+payload identity: 24062 byte-identical, 0 different, 0 not-in-original, 0 original files not in rebuilt payload
+VERDICT: PAYLOAD BYTE-IDENTICAL - every file the rebuilt exe installs is sha256-identical to the original installer's tree; the exe containers themselves differ (NSIS build metadata/timestamps), which is unavoidable and expected

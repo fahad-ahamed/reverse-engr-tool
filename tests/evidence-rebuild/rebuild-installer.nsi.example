@@ -1,0 +1,20 @@
+; Archer AI 2.2.0 - REBUILT installer (NSIS, built locally on Linux)
+; Payload = the RECOVERED source tree (byte-verified against the original
+; app.asar: 13284/13284 files match). This script installs exactly that
+; recovered payload.
+Unicode true
+SetCompressor /SOLID lzma
+RequestExecutionLevel admin
+
+Name "Archer AI 2.2.0 (REBUILT from recovered source)"
+OutFile "/home/z/my-project/work/rebuild/Archer.AI.Setup.2.2.0-REBUILT.exe"
+InstallDir "$LOCALAPPDATA\Programs\Archer AI"
+
+Page directory
+Page instfiles
+
+Section "Install Archer AI (recovered payload)"
+  SetOutPath "$INSTDIR"
+  File /r "/home/z/my-project/work/RE-OUTPUT/Archer.AI.Setup.2.2.0/app/*.*"
+  DetailPrint "Archer AI 2.2.0 (recovered payload) installed."
+SectionEnd

@@ -1,0 +1,17 @@
+Processing script file: "installer.nsi" (UTF8)
+
+Processed 1 file, writing output (x86-unicode):
+
+Output: "/home/z/my-project/work/rebuild/Archer.AI.Setup.2.2.0-REBUILT.exe"
+Install: 2 pages (128 bytes), 1 section (4120 bytes), 27671 instructions (774788 bytes), 16172 strings (997184 bytes), 1 language table (230 bytes).
+Datablock optimizer saved 234493 KiB (~14.7%).
+
+Using lzma (compress whole) compression.
+
+EXE header size:              120320 / 121344 bytes
+Install code:                          (1774794 bytes)
+Install data:                          (1389790655 bytes)
+Compressed data:           433100408 / 1391565449 bytes
+CRC (0x10ECF8FC):                  4 / 4 bytes
+
+Total size:                433220732 / 1391686797 bytes (31.1%)

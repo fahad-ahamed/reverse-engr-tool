@@ -1,0 +1,10 @@
+original asar : /home/z/my-project/work/RE-OUTPUT/Archer.AI.Setup.2.2.0/app/resources/app.asar
+recovered tree: /home/z/my-project/work/RE-OUTPUT/Archer.AI.Setup.2.2.0/app/resources/app.asar-extracted
+asar size     : 405981726 bytes
+header        : 13284 packed files (402260530 bytes payload), 942 unpacked refs
+contiguity    : CONTIGUOUS
+per-file      : 13284 MATCH, 0 MISMATCH, 0 MISSING
+tree extras   : 0 file(s) not in asar index
+original asar sha256: 829c32548d943d89f626d2cf1e8667032f30e9a6b4f12a2f1b186ec3f195acb1
+replica     sha256: 829c32548d943d89f626d2cf1e8667032f30e9a6b4f12a2f1b186ec3f195acb1
+VERDICT: BYTE-IDENTICAL - the recovered tree reassembles into the ORIGINAL asar byte-for-byte

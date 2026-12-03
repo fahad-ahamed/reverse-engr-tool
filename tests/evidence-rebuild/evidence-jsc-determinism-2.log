@@ -1,0 +1,4 @@
+compile #1: 1616 bytes sha256=afb4dd5cfc63270c02dc2933ea70c302cd4084e3e63362d69b8a31028502f459
+compile #2: 1616 bytes sha256=afb4dd5cfc63270c02dc2933ea70c302cd4084e3e63362d69b8a31028502f459
+deterministic (same source twice): true
+matches shipped fixture test.jsc: false
